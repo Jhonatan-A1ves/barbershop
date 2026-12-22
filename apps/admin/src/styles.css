@@ -1,0 +1,81 @@
+@import 'tailwindcss';
+@import '@fontsource-variable/manrope';
+
+/* As cores vêm de @barbershop/shared (tokens.ts) e são aplicadas em :root por lib/theme.ts. */
+@theme inline {
+  --font-sans: 'Manrope Variable', system-ui, sans-serif;
+  --color-bg: var(--c-background);
+  --color-surface: var(--c-surface);
+  --color-elevated: var(--c-elevated);
+  --color-line: var(--c-border);
+  --color-line-strong: var(--c-borderStrong);
+  --color-gold: var(--c-gold);
+  --color-gold-soft: var(--c-goldSoft);
+  --color-on-gold: var(--c-onGold);
+  --color-ink: var(--c-text);
+  --color-muted: var(--c-muted);
+  --color-ok: var(--c-successText);
+  --color-warn: var(--c-warningText);
+  --color-bad: var(--c-dangerText);
+  --color-overlay: var(--c-overlay);
+}
+@layer base {
+  * {
+    border-color: var(--c-border);
+  }
+  body {
+    @apply bg-bg text-ink font-sans text-sm antialiased;
+    font-variant-numeric: tabular-nums;
+  }
+  button:not(:disabled),
+  [role='button'] {
+    cursor: pointer;
+  }
+  :focus-visible {
+    outline: 2px solid var(--c-gold);
+    outline-offset: 2px;
+  }
+  ::selection {
+    background: var(--c-gold);
+    color: var(--c-onGold);
+  }
+  h1,
+  h2,
+  h3 {
+    text-wrap: balance;
+  }
+}
+@keyframes rise {
+  from {
+    opacity: 0;
+    transform: translateY(6px);
+  }
+}
+@keyframes fade {
+  from {
+    opacity: 0;
+  }
+}
+@keyframes slide {
+  from {
+    transform: translateX(24px);
+    opacity: 0;
+  }
+}
+.anim-rise {
+  animation: rise 200ms ease-out;
+}
+.anim-fade {
+  animation: fade 140ms ease-out;
+}
+.anim-slide {
+  animation: slide 220ms ease-out;
+}
+@media (prefers-reduced-motion: reduce) {
+  *,
+  ::before,
+  ::after {
+    animation-duration: 1ms !important;
+    transition-duration: 1ms !important;
+  }
+}

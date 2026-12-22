@@ -1,0 +1,10 @@
+{
+  "editor.formatOnSave": true,
+  "editor.defaultFormatter": "esbenp.prettier-vscode",
+  "editor.codeActionsOnSave": { "source.fixAll.eslint": "explicit" },
+  "typescript.tsdk": "node_modules/typescript/lib",
+  "files.autoSave": "onFocusChange",
+  "search.exclude": { "**/dist": true, "**/.expo": true, "package-lock.json": true },
+  "[sql]": { "editor.formatOnSave": false },
+  "[markdown]": { "editor.formatOnSave": false }
+}

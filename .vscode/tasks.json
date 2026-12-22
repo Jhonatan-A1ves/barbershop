@@ -1,0 +1,40 @@
+{
+  "version": "2.0.0",
+  "tasks": [
+    {
+      "label": "Barbershop: abrir tudo",
+      "dependsOn": ["Painel", "App no emulador", "Códigos de login"],
+      "problemMatcher": [],
+      "group": { "kind": "build", "isDefault": true }
+    },
+    {
+      "label": "Painel",
+      "type": "npm",
+      "script": "admin",
+      "isBackground": true,
+      "problemMatcher": [],
+      "presentation": { "group": "dev", "panel": "dedicated" }
+    },
+    {
+      "label": "App no emulador",
+      "type": "npm",
+      "script": "android",
+      "isBackground": true,
+      "problemMatcher": [],
+      "dependsOn": "Emulador",
+      "presentation": { "group": "dev", "panel": "dedicated" }
+    },
+    {
+      "label": "Códigos de login",
+      "type": "npm",
+      "script": "otp",
+      "isBackground": true,
+      "problemMatcher": [],
+      "presentation": { "group": "dev", "panel": "dedicated" }
+    },
+    { "label": "Emulador", "type": "npm", "script": "emulator", "problemMatcher": [], "presentation": { "reveal": "silent" } },
+    { "label": "App no navegador", "type": "npm", "script": "web", "isBackground": true, "problemMatcher": [] },
+    { "label": "Diagnóstico do Windows", "type": "npm", "script": "doctor", "problemMatcher": [] },
+    { "label": "Testes", "type": "npm", "script": "test", "group": "test", "problemMatcher": [] }
+  ]
+}

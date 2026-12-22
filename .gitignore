@@ -1,0 +1,15 @@
+node_modules/
+dist/
+.expo/
+.local/
+android/
+ios/
+*.log
+.env
+.env.local
+supabase/.temp/
+supabase/.branches/
+supabase/functions/.env
+expo-env.d.ts
+.DS_Store
+Claude outputs/

@@ -1,0 +1,82 @@
+import { createClient } from '@supabase/supabase-js';
+import * as SecureStore from 'expo-secure-store';
+import { AppState, Platform } from 'react-native';
+
+const configured = process.env.EXPO_PUBLIC_SUPABASE_URL ?? '';
+export const supabaseKey = process.env.EXPO_PUBLIC_SUPABASE_KEY ?? '';
+export const isConfigured = Boolean(configured && supabaseKey);
+// No emulador Android, "localhost" é o próprio aparelho; 10.0.2.2 aponta para o computador.
+export const supabaseUrl =
+  Platform.OS === 'android'
+    ? configured.replace(/\/\/(localhost|127\.0\.0\.1)/, '//10.0.2.2')
+    : configured || 'http://localhost:54321';
+
+/** SecureStore limita cada valor a ~2 KB; a sessão é gravada em partes. */
+const CHUNK = 1800;
+const secureStorage = {
+  async getItem(key: string) {
+    const count = Number(await SecureStore.getItemAsync(`${key}.n`));
+    if (!count) return null;
+    const parts = await Promise.all(Array.from({ length: count }, (_, i) => SecureStore.getItemAsync(`${key}.${i}`)));
+    return parts.includes(null) ? null : parts.join('');
+  },
+  async setItem(key: string, value: string) {
+    const count = Math.ceil(value.length / CHUNK);
+    for (let i = 0; i < count; i++) await SecureStore.setItemAsync(`${key}.${i}`, value.slice(i * CHUNK, (i + 1) * CHUNK));
+    await SecureStore.setItemAsync(`${key}.n`, String(count));
+  },
+  async removeItem(key: string) {
+    const count = Number(await SecureStore.getItemAsync(`${key}.n`));
+    await SecureStore.deleteItemAsync(`${key}.n`);
+    for (let i = 0; i < count; i++) await SecureStore.deleteItemAsync(`${key}.${i}`);
+  },
+};
+
+export const supabase = createClient(supabaseUrl, supabaseKey || 'nao-configurado', {
+  auth: {
+    ...(Platform.OS === 'web' ? {} : { storage: secureStorage }),
+    persistSession: true,
+    autoRefreshToken: true,
+    detectSessionInUrl: false,
+  },
+});
+if (Platform.OS !== 'web') {
+  AppState.addEventListener('change', (state) =>
+    state === 'active' ? supabase.auth.startAutoRefresh() : supabase.auth.stopAutoRefresh(),
+  );
+}
+
+export class ApiError extends Error {
+  code: string;
+  retryAfter?: number;
+  constructor(message: string, code: string, retryAfter?: number) {
+    super(message);
+    this.code = code;
+    this.retryAfter = retryAfter;
+  }
+}
+const OFFLINE = 'Sem conexão com a barbearia. Verifique a internet e tente de novo.';
+
+export async function rpc<T>(name: string, args?: Record<string, unknown>): Promise<T> {
+  const { data, error } = await supabase.rpc(name, args);
+  if (!error) return data as T;
+  const known = error.code === 'P0001' || error.code === '42501';
+  throw new ApiError(known ? error.message : OFFLINE, error.hint || error.code || 'network');
+}
+
+export async function customerAuth<T>(body: Record<string, unknown>): Promise<T> {
+  let response: Response;
+  try {
+    response = await fetch(`${supabaseUrl}/functions/v1/customer-auth`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json', apikey: supabaseKey },
+      body: JSON.stringify(body),
+    });
+  } catch {
+    throw new ApiError(OFFLINE, 'network');
+  }
+  const data = await response.json().catch(() => ({}));
+  if (!response.ok)
+    throw new ApiError(data.message ?? 'Não foi possível concluir agora.', data.error ?? 'unavailable', data.retry_after);
+  return data as T;
+}

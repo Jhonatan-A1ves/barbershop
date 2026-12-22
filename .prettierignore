@@ -1,0 +1,10 @@
+node_modules
+dist
+.expo
+.local
+package-lock.json
+docs
+*.md
+*.sql
+supabase/.temp
+packages/shared/src/database.generated.ts

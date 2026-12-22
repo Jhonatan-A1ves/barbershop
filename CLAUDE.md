@@ -1,0 +1,37 @@
+# BARBERSHOP: instruções permanentes
+
+Idioma da interface, dos commits e da documentação: português do Brasil. Moeda BRL. Fuso padrão America/Cuiaba.
+
+## Estrutura
+- `apps/mobile`: Expo SDK 58 + Expo Router (Android, iOS, web). `apps/admin`: React + Vite + Tailwind.
+- `packages/shared`: tokens visuais, tipos, validação, formatação e regras puras. Não coloque componentes aqui.
+- `supabase/migrations`: schema, funções, RLS. `supabase/functions/_shared`: lógica das Edge Functions, sem APIs do Deno, para poder ser testada no Node.
+- `supabase/tests`: testes de banco e funções.
+
+## Regras de negócio
+- Corte pago = 10 pontos; corte gratuito = 100. Valores são dados, nunca código.
+- Pontos só depois do pagamento. Venda pendente não move estoque, caixa nem pontos.
+- Resgate: reserva → entrega confirmada pela equipe. Cancelar ou expirar devolve pontos e estoque.
+- Estorno retira os pontos disponíveis; o que faltar vira `debt`, quitado nos próximos créditos. Saldo nunca é negativo.
+- Venda sem cliente não gera pontos e não pode ser vinculada depois.
+- `rewards` é a única fonte do custo em pontos. Só uma recompensa é a meta (`is_goal`).
+
+## Segurança (não negociável)
+- Escrita sensível só por função SQL `security definer` com `private.require_permission(...)`, `search_path = ''` e nomes qualificados.
+- Saldos mudam apenas em `private.wallet_apply` e `private.stock_apply`. Ledgers, caixa e auditoria são só inserção.
+- Toda função nova: conceda `execute` explicitamente em uma migration. Toda tabela nova: RLS + política + teste.
+- Ordem de travas: produtos por id, depois carteira.
+- Toda operação que pode ser repetida recebe chave de idempotência; o frontend troca a chave só depois do sucesso.
+- Nada de `service_role`/`sb_secret_` em `apps/`. CPF, telefone e OTP nunca vão para logs.
+- Mock OTP só em local (três travas, ver docs/authentication.md). Nunca crie código fixo nem atalho de login.
+- Nunca rode `supabase db reset --remote`/`--linked` nem `--include-seed` fora do local.
+
+## Interface
+- Cores só pelos tokens de `packages/shared/src/tokens.ts`. Dourado para ação principal, meta e pontos; nada mais.
+- O pente (`Comb`) é a assinatura: um dente = um décimo da meta.
+- Botão diz o que faz. Erro diz o que aconteceu e o que fazer. Sem foto cadastrada, use ilustração, nunca foto que pareça real.
+- Toda tela tem carregamento, vazio e erro. Toque mínimo 44 px. Respeite movimento reduzido.
+
+## Antes de concluir
+`npm run lint && npm run typecheck && npm test && npm run build`. Atualize `CHANGELOG.md`, `docs/decisions.md` e `docs/roadmap.md`.
+Migrations já aplicadas em produção não são editadas: crie outra.
