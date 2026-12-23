@@ -1,15 +1,23 @@
 import { createClient } from '@supabase/supabase-js';
+import Constants from 'expo-constants';
 import * as SecureStore from 'expo-secure-store';
 import { AppState, Platform } from 'react-native';
 
 const configured = process.env.EXPO_PUBLIC_SUPABASE_URL ?? '';
 export const supabaseKey = process.env.EXPO_PUBLIC_SUPABASE_KEY ?? '';
 export const isConfigured = Boolean(configured && supabaseKey);
-// No emulador Android, "localhost" é o próprio aparelho; 10.0.2.2 aponta para o computador.
-export const supabaseUrl =
-  Platform.OS === 'android'
-    ? configured.replace(/\/\/(localhost|127\.0\.0\.1)/, '//10.0.2.2')
-    : configured || 'http://localhost:54321';
+/**
+ * No celular (virtual ou físico), "localhost" é o próprio aparelho. Em desenvolvimento usamos o endereço
+ * por onde o Metro já entregou o app, que comprovadamente alcança o computador; 10.0.2.2 fica de reserva.
+ */
+function resolveUrl() {
+  if (!configured) return 'http://localhost:54321';
+  if (!__DEV__ || Platform.OS === 'web') return configured;
+  const metroHost = /^(\d{1,3}(?:\.\d{1,3}){3}):/.exec(Constants.expoConfig?.hostUri ?? '')?.[1];
+  const host = metroHost && metroHost !== '127.0.0.1' ? metroHost : Platform.OS === 'android' ? '10.0.2.2' : 'localhost';
+  return configured.replace(/\/\/(localhost|127\.0\.0\.1)(?=[:/]|$)/, `//${host}`);
+}
+export const supabaseUrl = resolveUrl();
 
 /** SecureStore limita cada valor a ~2 KB; a sessão é gravada em partes. */
 const CHUNK = 1800;
@@ -72,7 +80,9 @@ export async function customerAuth<T>(body: Record<string, unknown>): Promise<T>
       headers: { 'Content-Type': 'application/json', apikey: supabaseKey },
       body: JSON.stringify(body),
     });
-  } catch {
+  } catch (e) {
+    // Só em desenvolvimento e sem dados do cliente: mostra no terminal do Metro por que a conexão falhou.
+    if (__DEV__) console.warn(`[servidor] ${supabaseUrl} não respondeu: ${e instanceof Error ? e.message : String(e)}`);
     throw new ApiError(OFFLINE, 'network');
   }
   const data = await response.json().catch(() => ({}));

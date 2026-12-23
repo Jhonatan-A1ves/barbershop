@@ -15,8 +15,8 @@
 |---|---|
 | `setup` diz que o Docker não responde | Abra o Docker Desktop e espere iniciar |
 | Porta 54321 ou 54322 ocupada | Outro projeto Supabase está rodando: `npx supabase stop` na pasta dele |
-| App no emulador sem conexão | O app troca `localhost` por `10.0.2.2` no Android. Confira se o Supabase está no ar |
-| Celular físico | Troque `localhost` em `apps/mobile/.env` pelo IP do computador e reinicie o Metro |
+| App sem conexão no celular | O app usa o mesmo endereço do Metro (`exp://<IP>:8081`) na porta 54321. O terminal mostra `[servidor] ... não respondeu` com a causa. Confira se o Supabase está no ar e se o firewall libera a porta |
+| Celular físico | Use a mesma rede Wi-Fi do computador; o endereço é descoberto sozinho |
 | "Expo Go incompatível" | Aceite a instalação da versão pedida, ou `npx expo start -c` em `apps/mobile` |
 | Mudou `.env` | Reinicie `npm run dev` |
 | Emulador não cria o celular | Crie um Pixel pelo Virtual Device Manager do Android Studio, com o nome Barbershop |
