@@ -9,7 +9,8 @@ Idioma da interface, dos commits e da documentação: português do Brasil. Moed
 - `supabase/tests`: testes de banco e funções.
 
 ## Regras de negócio
-- Corte pago = 10 pontos; corte gratuito = 100. Valores são dados, nunca código.
+- Cliente do projeto: barbearia **Corte Fino** (BARBERSHOP é o nome técnico). Hoje só o proprietário trabalha lá.
+- Corte = R$ 40 e 10 pontos; barba = R$ 40 e 10; sobrancelha = R$ 20 e 5. Corte gratuito = 100 pontos. Valores são dados, nunca código.
 - Pontos só depois do pagamento. Venda pendente não move estoque, caixa nem pontos.
 - Resgate: reserva → entrega confirmada pela equipe. Cancelar ou expirar devolve pontos e estoque.
 - Estorno retira os pontos disponíveis; o que faltar vira `debt`, quitado nos próximos créditos. Saldo nunca é negativo.

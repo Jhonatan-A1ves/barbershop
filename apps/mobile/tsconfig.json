@@ -6,7 +6,14 @@
     "noUnusedLocals": true,
     "allowImportingTsExtensions": true,
     "noEmit": true,
-    "paths": { "~/*": ["./src/*"] }
+    "paths": {
+      "~/*": [
+        "./src/*"
+      ]
+    }
   },
-  "include": ["app", "src", "expo-env.d.ts"]
+  "include": [
+    "app",
+    "src"
+  ]
 }

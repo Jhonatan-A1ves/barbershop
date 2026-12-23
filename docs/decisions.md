@@ -11,3 +11,5 @@
 9. **Venda anônima nunca é vinculada depois**: evita crédito indevido de vendas de terceiros.
 10. **Estorno pede escolha sobre o estoque**: bebida consumida não volta para a prateleira.
 11. **PDF pela impressão do navegador**: sem biblioteca extra, com layout de impressão próprio.
+12. **Catálogo inicial em migration**, não no seed: os dados da Corte Fino são reais e valem também em produção. Clientes fictícios continuam só no seed local.
+13. **Sem combo de corte + barba**: o proprietário não informou preço de combo. Os dois serviços são lançados juntos na mesma venda e somam 20 pontos.

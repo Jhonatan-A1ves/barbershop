@@ -34,7 +34,7 @@ const sale = (customer: string | null, items: Row[], extra: Row = {}, who = user
   as(pool, who, (c) =>
     rpc(c, `public.create_sale($1)`, [{ key: key(), customer_id: customer, items, age_confirmed: true, ...extra }]),
   );
-const CUT = 4500;
+const CUT = 4000;
 const cut = (quantity = 1) => [{ service_id: id.cut, quantity }];
 const paid = (amount: number, method = 'pix') => ({ payments: [{ method, amount_cents: amount }] });
 const paidCuts = (customer: string, n: number) => sale(customer, cut(n), paid(CUT * n));
@@ -66,12 +66,12 @@ beforeAll(async () => {
       role,
     ])) as never;
   }
-  id.cut = (await one(`select id from public.services where name = 'Corte masculino'`)).id;
-  id.beer = (await one(`select id from public.products where sku = 'CERV-330'`)).id;
-  id.pomade = (await one(`select id from public.products where sku = 'POMA-120'`)).id;
+  id.cut = (await one(`select id from public.services where name = 'Corte'`)).id;
+  id.beer = (await one(`select id from public.products where sku = 'CERV-LATA'`)).id;
+  id.soda = (await one(`select id from public.products where sku = 'REFR-LATA'`)).id;
   id.rCut = (await one(`select id from public.rewards where name = 'Corte gratuito'`)).id;
-  id.rBeer = (await one(`select id from public.rewards where name = 'Cerveja long neck'`)).id;
-  id.rPomade = (await one(`select id from public.rewards where name = 'Pomada modeladora'`)).id;
+  id.rBeer = (await one(`select id from public.rewards where name = 'Cerveja lata'`)).id;
+  id.rSoda = (await one(`select id from public.rewards where name = 'Refrigerante lata'`)).id;
   await as(pool, users.admin, async (c) => {
     await rpc(c, `public.open_cash_session(10000)`);
     await rpc(c, `public.receive_purchase(null, 'NF-1', $1, 'purchase-1')`, [
@@ -92,6 +92,25 @@ describe('fidelidade', () => {
     expect(await wallet(c.id)).toMatchObject({ balance: 100, reserved: 100 });
     await complete(r.id);
     expect(await wallet(c.id)).toMatchObject({ balance: 0, reserved: 0, total_earned: 100, total_used: 100 }); // 6 · resgate não gera pontos
+  });
+
+  it('catálogo da Corte Fino: preços e pontos combinados', async () => {
+    const services = await q(`select name, price_cents, points_earned from public.services order by name`);
+    expect(services).toEqual([
+      { name: 'Barba', price_cents: 4000, points_earned: 10 },
+      { name: 'Corte', price_cents: 4000, points_earned: 10 },
+      { name: 'Sobrancelha', price_cents: 2000, points_earned: 5 },
+    ]);
+    const products = await q(`select name, price_cents, points_earned from public.products order by price_cents`);
+    expect(products.map((p) => [p.name, p.price_cents, p.points_earned])).toEqual([
+      ['Refrigerante lata', 400, 0],
+      ['Cerveja lata', 500, 0],
+      ['Refrigerante 2 L', 1000, 0],
+    ]);
+    const c = await newCustomer();
+    const all = await q(`select id as service_id, 1 as quantity from public.services`);
+    await sale(c.id, all, paid(10000));
+    expect((await wallet(c.id)).balance).toBe(25);
   });
 
   it('4 · cerveja custa 20 pontos', async () => {
@@ -196,8 +215,8 @@ describe('estoque e resgates', () => {
   it('22 · produto sem estoque não pode ser resgatado nem vendido', async () => {
     const c = await newCustomer();
     await paidCuts(c.id, 10);
-    expect(await hint(redeem(c.user, id.rPomade!))).toBe('insufficient_stock');
-    expect(await hint(sale(c.id, [{ product_id: id.pomade, quantity: 1 }], paid(5000)))).toBe('insufficient_stock');
+    expect(await hint(redeem(c.user, id.rSoda!))).toBe('insufficient_stock');
+    expect(await hint(sale(c.id, [{ product_id: id.soda, quantity: 1 }], paid(400)))).toBe('insufficient_stock');
     expect(await wallet(c.id)).toMatchObject({ balance: 100, reserved: 0 });
   });
 
@@ -268,7 +287,7 @@ describe('idempotência, estorno e caixa', () => {
     await paidCuts(c.id, 10);
     expect(await wallet(c.id)).toMatchObject({ balance: 10, debt: 0 });
     const cash = await q(`select kind, amount_cents from public.cash_movements where sale_id = $1 order by created_at`, [s.id]);
-    expect(cash.map((m) => m.amount_cents)).toEqual([45500, -45500]);
+    expect(cash.map((m) => m.amount_cents)).toEqual([40500, -40500]);
   });
 
   it('carteiras reconciliam com o ledger', async () => {

@@ -23,7 +23,7 @@ Ou use **Terminal > Run Build Task** (Ctrl+Shift+B), que abre painel, emulador, 
 | Banco (Studio) | http://localhost:54323 |
 | E-mails locais | http://localhost:54324 |
 
-O código de login do cliente aparece em `npm run otp`.
+O código de login do cliente aparece no mesmo terminal do app, na linha `CÓDIGO DE LOGIN`.
 
 ## Comandos
 

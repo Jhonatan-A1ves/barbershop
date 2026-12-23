@@ -25,7 +25,7 @@ begin
       exit when day_start + make_interval(mins => k * 45) > now();
       perform set_config('app.demo_now', (day_start + make_interval(mins => k * 45))::text, true);
       r := random();
-      items := jsonb_build_array(jsonb_build_object('service_id', case when r < .45 then (select id from public.services where name = 'Corte masculino') else svc[1 + floor(random() * array_length(svc, 1))::int] end,
+      items := jsonb_build_array(jsonb_build_object('service_id', case when r < .45 then (select id from public.services where name = 'Corte') else svc[1 + floor(random() * array_length(svc, 1))::int] end,
         'quantity', 1, 'professional_id', barbers[1 + floor(random() * coalesce(array_length(barbers, 1), 1))::int]));
       if random() < .4 then
         pid := prod[1 + floor(random() * array_length(prod, 1))::int];

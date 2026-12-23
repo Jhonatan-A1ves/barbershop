@@ -6,12 +6,8 @@ import { createClient } from '@supabase/supabase-js';
 import pg from 'pg';
 import { assertLocal, fail, localStack } from './local.mjs';
 
-const team = [
-  ['Marina Gestora', 'admin@demo.local', 'admin'],
-  ['Caio Navalha', 'barbeiro1@demo.local', 'barber'],
-  ['Téo Tesoura', 'barbeiro2@demo.local', 'barber'],
-  ['Lia Atendimento', 'atendente@demo.local', 'attendant'],
-];
+// Hoje só o proprietário trabalha na Corte Fino. Novos funcionários entram por convite no painel.
+const team = [['Proprietário', 'admin@demo.local', 'admin']];
 
 export async function seedLocal(stack) {
   assertLocal(stack.api);
@@ -33,7 +29,7 @@ export async function seedLocal(stack) {
     if (!existsSync('.local')) mkdirSync('.local');
     writeFileSync(
       '.local/acessos.txt',
-      `Dados de demonstração, só para este computador.\n\nPainel (http://localhost:5173)\n${team.map(([, email, role]) => `  ${email}  (${role})`).join('\n')}\n  Senha de todos: ${password}\n\nAplicativo do cliente\n  CPF 123.456.789-09\n  O código aparece com: npm run otp\n`,
+      `Dados de demonstração, só para este computador.\n\nPainel (http://localhost:5173)\n${team.map(([, email, role]) => `  ${email}  (${role})`).join('\n')}\n  Senha: ${password}\n\nAplicativo do cliente\n  CPF 123.456.789-09\n  O código aparece com: npm run otp\n`,
     );
     console.log('→ Equipe e histórico de demonstração criados');
   } finally {

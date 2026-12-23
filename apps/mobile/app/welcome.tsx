@@ -38,7 +38,7 @@ export default function Welcome() {
           }}
         >
           <Text weight={800} style={{ color: cardColors.text }}>
-            BARBERSHOP
+            Corte Fino
           </Text>
           <Comb available={cuts * 10} cost={100} height={72} />
         </LinearGradient>
