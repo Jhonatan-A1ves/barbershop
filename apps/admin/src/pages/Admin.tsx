@@ -4,12 +4,36 @@ import { useState } from 'react';
 import { useSearchParams } from 'react-router';
 import { rpc, rows, supabase, useAction, usePage, useRows, type Row } from '~/lib/api';
 import { useAuth, useStaff } from '~/lib/auth';
-import { Badge, Button, Card, Dialog, Empty, Input, PageHeader, ReasonDialog, Select, Table, Tabs, Toggle, Two } from '~/ui';
+import {
+  Badge,
+  Button,
+  Card,
+  Dialog,
+  Empty,
+  Input,
+  PageHeader,
+  ReasonDialog,
+  Select,
+  Skeleton,
+  Table,
+  Tabs,
+  Toggle,
+  Two,
+} from '~/ui';
 
 const area = (permissions: Row[]) => Object.entries(Object.groupBy(permissions, (p) => p.area as string)) as [string, Row[]][];
 const usePermissions = () => useRows(['permissions'], () => supabase.from('permissions').select('*').order('area'));
 const useRoles = () =>
   useRows(['roles'], () => supabase.from('roles').select('*,role_permissions(permission_key)').order('name'));
+
+type Hours = {
+  weekday: number;
+  is_open: boolean;
+  opens: string;
+  closes: string;
+  break_start: string | null;
+  break_end: string | null;
+};
 
 export function Team() {
   const me = useStaff();
@@ -96,7 +120,7 @@ export function Team() {
               cell: (s) => (
                 <span className="flex gap-1.5">
                   {s.staff_roles.map((r: Row) => (
-                    <Badge key={r.role_key} tone={r.role_key === 'admin' ? 'gold' : 'muted'}>
+                    <Badge key={r.role_key} tone={r.role_key === 'admin' ? 'accent' : 'muted'}>
                       {roleName(r.role_key)}
                     </Badge>
                   ))}
@@ -271,6 +295,115 @@ export function Team() {
 }
 
 const requestKinds: Record<string, string> = { access: 'Cópia dos dados', correction: 'Correção', deletion: 'Exclusão' };
+function BusinessHours() {
+  const { unit } = useStaff();
+  const query = useRows<Hours>(['business_hours'], () => supabase.from('business_hours').select('*').order('weekday'));
+  const team = useRows(['staff', 'bookable'], () =>
+    supabase.from('staff_members').select('id,full_name,is_bookable').eq('is_active', true).order('full_name'),
+  );
+  const [edits, setEdits] = useState<Record<number, Partial<Hours>>>({});
+  const list = (query.data ?? []).map((h) => ({ ...h, ...edits[h.weekday] }));
+  const set = (weekday: number, v: Partial<Hours>) => setEdits({ ...edits, [weekday]: { ...edits[weekday], ...v } });
+  const invalid = list.some(
+    (h) =>
+      h.is_open &&
+      (h.opens >= h.closes ||
+        Boolean(h.break_start) !== Boolean(h.break_end) ||
+        (h.break_start && h.break_end && (h.break_start >= h.break_end || h.break_start < h.opens || h.break_end > h.closes))),
+  );
+  const save = useAction(async () => {
+    for (const h of list.filter((x) => edits[x.weekday])) {
+      const { is_open, opens, closes } = h;
+      const r = await rows(
+        supabase
+          .from('business_hours')
+          .update({ is_open, opens, closes, break_start: h.break_start || null, break_end: h.break_end || null })
+          .eq('unit_id', unit.id)
+          .eq('weekday', h.weekday)
+          .select('weekday'),
+      );
+      if (!r.length) throw new Error('Você não tem permissão para alterar os horários.');
+    }
+    setEdits({});
+  }, 'Horários salvos');
+  const bookable = useAction(
+    ({ id, value }: { id: string; value: boolean }) =>
+      rows(supabase.from('staff_members').update({ is_bookable: value }).eq('id', id).select('id')),
+    'Agenda atualizada',
+  );
+  const time =
+    'h-9 w-[104px] rounded-md border border-line-strong bg-bg px-1.5 text-[13px] focus:border-accent focus:outline-none';
+  return (
+    <Card title="Horário de funcionamento" className="lg:col-span-2">
+      {query.isPending ? <Skeleton className="h-72" /> : null}
+      <ul className="flex flex-col">
+        {list.map((h) => {
+          const day = format.WEEKDAY_NAMES[h.weekday]!;
+          const field = (key: 'opens' | 'closes' | 'break_start' | 'break_end', label: string) => (
+            <input
+              type="time"
+              aria-label={`${day}: ${label}`}
+              className={time}
+              value={(h[key] ?? '').slice(0, 5)}
+              onChange={(e) => set(h.weekday, { [key]: e.target.value })}
+            />
+          );
+          return (
+            <li key={h.weekday} className="flex min-h-14 flex-wrap items-center gap-x-5 gap-y-2 border-b py-2 last:border-0">
+              <label className="flex w-32 items-center gap-2.5 font-semibold">
+                <input
+                  type="checkbox"
+                  className="size-4 accent-[var(--c-accent)]"
+                  checked={h.is_open}
+                  onChange={(e) => set(h.weekday, { is_open: e.target.checked })}
+                />
+                {day}
+              </label>
+              {h.is_open ? (
+                <>
+                  <span className="flex items-center gap-1.5 text-muted">
+                    {field('opens', 'abre')} às {field('closes', 'fecha')}
+                  </span>
+                  <span className="flex items-center gap-1.5 text-muted">
+                    Pausa {field('break_start', 'início da pausa')} às {field('break_end', 'fim da pausa')}
+                  </span>
+                </>
+              ) : (
+                <span className="text-muted">Fechado</span>
+              )}
+            </li>
+          );
+        })}
+      </ul>
+      {invalid ? (
+        <p className="mt-2 text-bad">
+          Confira os horários: o fim precisa vir depois do início, e a pausa fica dentro do expediente.
+        </p>
+      ) : null}
+      <Button
+        kind="primary"
+        className="mt-3"
+        loading={save.isPending}
+        disabled={invalid || !Object.keys(edits).length}
+        onClick={() => save.mutate()}
+      >
+        Salvar horários
+      </Button>
+      <div className="mt-5 border-t pt-4">
+        <h3 className="mb-1">Quem atende com hora marcada</h3>
+        {team.data?.map((m) => (
+          <Toggle
+            key={m.id}
+            label={m.full_name}
+            checked={m.is_bookable}
+            onChange={(value) => bookable.mutate({ id: m.id, value })}
+          />
+        ))}
+      </div>
+    </Card>
+  );
+}
+
 export function Settings() {
   const { unit } = useStaff();
   const { can } = useAuth();
@@ -366,13 +499,14 @@ export function Settings() {
                     onKeyDown={(e) => e.key === 'Enter' && e.currentTarget.blur()}
                     onBlur={(e) => {
                       const v = Number(e.target.value);
-                      if (v >= 1 && v <= 720 && v !== s.value) set.mutate({ key: s.key, value: v });
+                      if (v >= 1 && v <= 10_080 && v !== s.value) set.mutate({ key: s.key, value: v });
                     }}
                   />
                 ),
               )}
             </div>
           </Card>
+          <BusinessHours />
           <Card title="Formas de pagamento">
             {methods.data?.map((m) => (
               <Toggle
@@ -414,7 +548,7 @@ export function Settings() {
         onConfirm={(text) => resolve.mutate({ done: true, text }, { onSuccess: () => setResolving(null) })}
       >
         {resolving ? (
-          <a className="font-semibold text-gold underline underline-offset-4" href={`/clientes/${resolving.customer_id}`}>
+          <a className="font-semibold text-accent underline underline-offset-4" href={`/clientes/${resolving.customer_id}`}>
             Abrir página do cliente
           </a>
         ) : null}

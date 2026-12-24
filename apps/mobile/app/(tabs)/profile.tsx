@@ -1,6 +1,6 @@
 import { format, space } from '@barbershop/shared';
 import { useRouter } from 'expo-router';
-import { Bell, ChevronRight, FileText, LogOut, Settings, ShieldCheck } from 'lucide-react-native';
+import { Bell, ChevronRight, FileText, History, LogOut, Settings, ShieldCheck, TicketCheck } from 'lucide-react-native';
 import { useState } from 'react';
 import { View } from 'react-native';
 import { useAction, useHome } from '~/lib/queries';
@@ -55,6 +55,8 @@ export default function Profile() {
         />
       </View>
       <View>
+        <Row icon={History} title="Horários, visitas e resgates" right={chevron} onPress={() => router.push('/history')} />
+        <Row icon={TicketCheck} title="Pacotes e assinaturas" right={chevron} onPress={() => router.push('/plans')} />
         <Row icon={Bell} title="Notificações" right={chevron} onPress={() => router.push('/notifications')} />
         <Row icon={Settings} title="Configurações e meus dados" right={chevron} onPress={() => router.push('/settings')} />
         <Row icon={ShieldCheck} title="Política de privacidade" right={chevron} onPress={() => router.push('/legal/privacy')} />

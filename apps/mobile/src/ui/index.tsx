@@ -2,7 +2,8 @@ import { duration, format, radius, space, type as typeScale } from '@barbershop/
 import * as Haptics from 'expo-haptics';
 import type { LucideIcon } from 'lucide-react-native';
 import { ArrowLeft, CircleAlert } from 'lucide-react-native';
-import { useRouter } from 'expo-router';
+import { useIsFocused, useRouter } from 'expo-router';
+import { StatusBar } from 'expo-status-bar';
 import { useEffect, useState, type ComponentRef, type ReactNode, type Ref } from 'react';
 import {
   ActivityIndicator,
@@ -34,12 +35,12 @@ import { useTheme, useWide } from './theme';
 export * from './theme';
 
 const fonts = {
-  500: 'Manrope_500Medium',
-  600: 'Manrope_600SemiBold',
-  700: 'Manrope_700Bold',
-  800: 'Manrope_800ExtraBold',
+  500: 'Archivo-Medium',
+  600: 'Archivo-SemiBold',
+  700: 'Archivo-Bold',
+  800: 'ArchivoExpanded-ExtraBold',
 } as const;
-type Tone = 'text' | 'muted' | 'gold' | 'dangerText' | 'successText' | 'warningText' | 'onGold';
+type Tone = 'text' | 'muted' | 'accent' | 'dangerText' | 'successText' | 'warningText' | 'onAccent';
 
 export function Text({
   variant = 'body',
@@ -62,7 +63,7 @@ export function Text({
   onPress?: () => void;
 }) {
   const { colors } = useTheme();
-  const w = weight ?? (variant === 'hero' || variant === 'title' ? 800 : variant === 'heading' ? 700 : 500);
+  const w = weight ?? (variant === 'hero' || variant === 'title' ? 800 : variant === 'heading' ? 800 : 500);
   return (
     <RNText
       maxFontSizeMultiplier={1.6}
@@ -103,7 +104,7 @@ export function Button({
 }) {
   const { colors } = useTheme();
   const off = disabled || loading;
-  const tone: Tone = kind === 'primary' ? 'onGold' : kind === 'danger' ? 'dangerText' : 'text';
+  const tone: Tone = kind === 'primary' ? 'onAccent' : kind === 'danger' ? 'dangerText' : 'text';
   return (
     <Pressable
       accessibilityRole="button"
@@ -124,7 +125,7 @@ export function Button({
           justifyContent: 'center',
           opacity: off ? 0.45 : pressed ? 0.78 : 1,
         },
-        kind === 'primary' && { backgroundColor: colors.gold },
+        kind === 'primary' && { backgroundColor: colors.accent },
         (kind === 'secondary' || kind === 'danger') && { borderWidth: 1, borderColor: colors.borderStrong },
         style,
       ]}
@@ -175,7 +176,7 @@ export function IconButton({
             width: 9,
             height: 9,
             borderRadius: 5,
-            backgroundColor: colors.gold,
+            backgroundColor: colors.accent,
             borderWidth: 1.5,
             borderColor: colors.surface,
           }}
@@ -203,7 +204,7 @@ export function Field({
         ref={ref}
         accessibilityLabel={label}
         placeholderTextColor={colors.muted}
-        selectionColor={colors.gold}
+        selectionColor={colors.accent}
         maxFontSizeMultiplier={1.4}
         {...input}
         onFocus={(e) => (setFocused(true), input.onFocus?.(e))}
@@ -213,7 +214,7 @@ export function Field({
             minHeight: 54,
             borderRadius: radius.md,
             borderWidth: 1.5,
-            borderColor: error ? colors.danger : focused ? colors.gold : colors.border,
+            borderColor: error ? colors.danger : focused ? colors.accent : colors.border,
             backgroundColor: colors.surface,
             color: colors.text,
             paddingHorizontal: space.md,
@@ -242,13 +243,13 @@ export function Badge({
   tone = 'muted',
 }: {
   label: string;
-  tone?: 'muted' | 'gold' | 'successText' | 'warningText' | 'dangerText';
+  tone?: 'muted' | 'accent' | 'successText' | 'warningText' | 'dangerText';
 }) {
   const { colors } = useTheme();
   return (
     <View
       style={{
-        backgroundColor: tone === 'gold' ? colors.goldSoft : colors.elevated,
+        backgroundColor: tone === 'accent' ? colors.accentSoft : colors.elevated,
         borderRadius: radius.sm,
         paddingHorizontal: 8,
         paddingVertical: 3,
@@ -278,7 +279,7 @@ export function Avatar({ name, size = 44 }: { name: string; size?: number }) {
         justifyContent: 'center',
       }}
     >
-      <Text weight={800} tone="gold" style={{ fontSize: size * 0.36, lineHeight: size * 0.5 }}>
+      <Text weight={800} tone="accent" style={{ fontSize: size * 0.36, lineHeight: size * 0.5 }}>
         {format.initials(name)}
       </Text>
     </View>
@@ -323,7 +324,7 @@ export function EmptyState({
   const { colors } = useTheme();
   return (
     <View style={{ alignItems: 'center', gap: space.xs, paddingVertical: space.xxl, paddingHorizontal: space.lg }}>
-      <Icon size={30} color={colors.gold} strokeWidth={1.6} />
+      <Icon size={30} color={colors.accent} strokeWidth={1.6} />
       <Text variant="heading" center style={{ marginTop: 4 }}>
         {title}
       </Text>
@@ -353,6 +354,7 @@ export function Screen({
   refresh,
   maxWidth = 560,
   tabs,
+  hero,
 }: {
   title?: string;
   back?: boolean;
@@ -362,55 +364,90 @@ export function Screen({
   refresh?: () => Promise<unknown>;
   maxWidth?: number;
   tabs?: boolean;
+  /** Faixa de ponta a ponta, por baixo da barra de status. Quem usa cuida da área segura. */
+  hero?: ReactNode;
 }) {
   const { colors } = useTheme();
   const router = useRouter();
   const insets = useSafeAreaInsets();
+  const focused = useIsFocused();
   const [refreshing, setRefreshing] = useState(false);
   const column: ViewStyle = { width: '100%', maxWidth, alignSelf: 'center', paddingHorizontal: 20 };
   return (
-    <SafeAreaView edges={['top']} style={{ flex: 1, backgroundColor: colors.background }}>
+    <SafeAreaView edges={hero ? [] : ['top']} style={{ flex: 1, backgroundColor: colors.background }}>
+      {hero && focused ? <StatusBar style="dark" /> : null}
       <ScrollView
         keyboardShouldPersistTaps="handled"
         automaticallyAdjustKeyboardInsets
-        contentContainerStyle={[
-          column,
-          { flexGrow: 1, paddingTop: space.sm, paddingBottom: space.xl + (tabs || footer ? 0 : insets.bottom), gap: space.lg },
-        ]}
+        contentContainerStyle={{ flexGrow: 1 }}
         refreshControl={
           refresh ? (
             <RefreshControl
-              tintColor={colors.gold}
-              colors={[colors.gold]}
+              tintColor={colors.accent}
+              colors={[colors.accent]}
               refreshing={refreshing}
               onRefresh={() => (setRefreshing(true), void refresh().finally(() => setRefreshing(false)))}
             />
           ) : undefined
         }
       >
-        {title || back ? (
-          <View style={{ flexDirection: 'row', alignItems: 'center', gap: space.sm, minHeight: 44 }}>
-            {back ? (
-              <IconButton
-                icon={ArrowLeft}
-                label="Voltar"
-                onPress={() => (router.canGoBack() ? router.back() : router.replace('/'))}
-              />
-            ) : null}
-            {title ? (
-              <Text variant={back ? 'heading' : 'title'} accessibilityRole="header" style={{ flex: 1 }}>
-                {title}
-              </Text>
-            ) : null}
-            {right}
-          </View>
-        ) : null}
-        {children}
+        {hero}
+        <View
+          style={[
+            column,
+            {
+              flexGrow: 1,
+              paddingTop: hero ? space.lg : space.sm,
+              paddingBottom: space.xl + (tabs || footer ? 0 : insets.bottom),
+              gap: space.lg,
+            },
+          ]}
+        >
+          {title || back ? (
+            <View style={{ flexDirection: 'row', alignItems: 'center', gap: space.sm, minHeight: 44 }}>
+              {back ? (
+                <IconButton
+                  icon={ArrowLeft}
+                  label="Voltar"
+                  onPress={() => (router.canGoBack() ? router.back() : router.replace('/'))}
+                />
+              ) : null}
+              {title ? (
+                <Text variant={back ? 'heading' : 'title'} accessibilityRole="header" style={{ flex: 1 }}>
+                  {title}
+                </Text>
+              ) : null}
+              {right}
+            </View>
+          ) : null}
+          {children}
+        </View>
       </ScrollView>
       {footer ? (
-        <View style={[column, { paddingTop: space.sm, paddingBottom: Math.max(insets.bottom, space.md) }]}>{footer}</View>
+        <View style={{ borderTopWidth: tabs ? 1 : 0, borderTopColor: colors.border }}>
+          <View style={[column, { paddingTop: space.sm, paddingBottom: tabs ? space.sm : Math.max(insets.bottom, space.md) }]}>
+            {footer}
+          </View>
+        </View>
       ) : null}
     </SafeAreaView>
+  );
+}
+
+export function SectionTitle({ title, action, onPress }: { title: string; action?: string; onPress?: () => void }) {
+  return (
+    <View style={{ flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', minHeight: 44, gap: space.sm }}>
+      <Text variant="heading" accessibilityRole="header" style={{ flexShrink: 1, fontSize: 20 }}>
+        {title}
+      </Text>
+      {action && onPress ? (
+        <Pressable accessibilityRole="link" onPress={onPress} hitSlop={8} style={{ minHeight: 44, justifyContent: 'center' }}>
+          <Text variant="small" weight={700} tone="accent">
+            {action}
+          </Text>
+        </Pressable>
+      ) : null}
+    </View>
   );
 }
 
@@ -447,7 +484,7 @@ export function Sheet({
           style={{
             width: '100%',
             maxWidth: 480,
-            backgroundColor: colors.surface,
+            backgroundColor: colors.background,
             borderTopLeftRadius: radius.xl,
             borderTopRightRadius: radius.xl,
             borderBottomLeftRadius: wide ? radius.xl : 0,
@@ -490,8 +527,8 @@ export function Segmented<T extends string>({
             minHeight: 40,
             alignItems: 'center',
             justifyContent: 'center',
-            borderRadius: 9,
-            backgroundColor: o.value === value ? colors.elevated : 'transparent',
+            borderRadius: 6,
+            backgroundColor: o.value === value ? colors.background : 'transparent',
           }}
         >
           <Text variant="small" weight={700} tone={o.value === value ? 'text' : 'muted'}>

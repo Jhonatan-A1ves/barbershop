@@ -98,15 +98,15 @@ export default function Signup() {
                   onPress={() => f.onChange(!f.value)}
                   style={{ width: 44, height: 44, alignItems: 'center', justifyContent: 'center', marginLeft: -10 }}
                 >
-                  {f.value ? <SquareCheckBig size={22} color={colors.gold} /> : <Square size={22} color={colors.muted} />}
+                  {f.value ? <SquareCheckBig size={22} color={colors.accent} /> : <Square size={22} color={colors.muted} />}
                 </Pressable>
                 <Text variant="small" tone="muted" style={{ flex: 1 }}>
                   Li e aceito os{' '}
-                  <Text variant="small" weight={700} tone="gold" onPress={() => router.push('/legal/terms')}>
+                  <Text variant="small" weight={700} tone="accent" onPress={() => router.push('/legal/terms')}>
                     termos de uso
                   </Text>{' '}
                   e a{' '}
-                  <Text variant="small" weight={700} tone="gold" onPress={() => router.push('/legal/privacy')}>
+                  <Text variant="small" weight={700} tone="accent" onPress={() => router.push('/legal/privacy')}>
                     política de privacidade
                   </Text>
                   .

@@ -124,7 +124,7 @@ export function Sales() {
             <dl className="grid grid-cols-3 gap-4">
               <Fact label="Desconto" value={format.money(open.discount_cents)} />
               <Fact label="Total" value={format.money(open.total_cents)} />
-              <Fact label="Pontos" tone="gold" value={open.points_earned + open.points_bonus} />
+              <Fact label="Pontos" tone="accent" value={open.points_earned + open.points_bonus} />
             </dl>
             {open.payments.length ? (
               <p className="text-muted">
@@ -257,7 +257,7 @@ export function Cash() {
         <div className="grid items-start gap-4 lg:grid-cols-[320px_1fr]">
           <Card>
             <p className="font-semibold text-muted">Dinheiro na gaveta</p>
-            <p className="text-4xl font-extrabold tracking-tight">{format.money(s.expected_cents)}</p>
+            <p className="text-4xl font-display">{format.money(s.expected_cents)}</p>
             <p className="mt-1 text-[13px] text-muted">
               Aberto por {s.opened_by} em {format.dateTime(s.opened_at)}, com {format.money(s.opening_cents)}.
             </p>

@@ -1,14 +1,16 @@
 import { format, radius, space } from '@barbershop/shared';
 import { useQueryClient } from '@tanstack/react-query';
+import { useRouter } from 'expo-router';
 import { ReceiptText } from 'lucide-react-native';
 import { useState } from 'react';
 import { View } from 'react-native';
 import { useHome, useTransactions } from '~/lib/queries';
-import { Button, EmptyState, ErrorState, Screen, Skeleton, Text, useTheme } from '~/ui';
-import { LoyaltyCard, TransactionRow } from '~/ui/loyalty';
+import { Button, EmptyState, ErrorState, Screen, SectionTitle, Skeleton, Text, useTheme } from '~/ui';
+import { PointsBand, TransactionRow } from '~/ui/loyalty';
 
 export default function Wallet() {
   const client = useQueryClient();
+  const router = useRouter();
   const { colors } = useTheme();
   const [limit, setLimit] = useState(20);
   const home = useHome();
@@ -37,7 +39,7 @@ export default function Wallet() {
   if (w.debt > 0) facts.push(['A compensar', w.debt]);
   return (
     <Screen title="Carteira" tabs refresh={() => client.invalidateQueries()}>
-      <LoyaltyCard home={home.data} />
+      <PointsBand home={home.data} card />
       <View style={{ flexDirection: 'row', flexWrap: 'wrap', rowGap: space.md }}>
         {facts.map(([label, value]) => (
           <View key={label} style={{ width: '33.3%' }}>
@@ -57,9 +59,7 @@ export default function Wallet() {
         Seus pontos não têm prazo de validade. Eles não valem dinheiro e não podem ser transferidos.
       </Text>
       <View style={{ borderTopWidth: 1, borderTopColor: colors.border, paddingTop: space.md }}>
-        <Text variant="heading" accessibilityRole="header">
-          Movimentações
-        </Text>
+        <SectionTitle title="Movimentações" action="Ver visitas e resgates" onPress={() => router.push('/history')} />
         {list.isPending ? <Skeleton height={200} /> : null}
         {list.data?.length === 0 ? (
           <EmptyState

@@ -13,10 +13,10 @@ const presets: { label: string; make: () => Period }[] = [
 export const usePeriod = (index = 2) => useState<Period>(() => presets[index]!.make());
 
 export function PeriodPicker({ value, onChange }: { value: Period; onChange: (p: Period) => void }) {
-  const input = 'h-10 rounded-[10px] border border-line-strong bg-bg px-2 focus:border-gold focus:outline-none';
+  const input = 'h-10 rounded-md border border-line-strong bg-bg px-2 focus:border-accent focus:outline-none';
   return (
     <div className="flex flex-wrap items-center gap-2">
-      <div className="flex rounded-[10px] bg-surface p-1">
+      <div className="flex rounded-md bg-surface p-1">
         {presets.map((p) => {
           const v = p.make();
           const on = v.from === value.from && v.to === value.to;
@@ -27,7 +27,7 @@ export function PeriodPicker({ value, onChange }: { value: Period; onChange: (p:
               aria-pressed={on}
               onClick={() => onChange(v)}
               className={cx(
-                'h-8 rounded-[7px] px-3 text-[13px] font-semibold transition',
+                'h-8 rounded px-3 text-[13px] font-semibold transition',
                 on ? 'bg-elevated' : 'text-muted hover:text-ink',
               )}
             >

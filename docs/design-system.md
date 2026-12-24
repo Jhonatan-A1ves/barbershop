@@ -1,11 +1,18 @@
 # Design system
 
-**Assinatura: o pente.** Dez dentes, dez cortes. Aparece no cartão de fidelidade, no login do painel, no símbolo e no ícone.
+**Ideia: a parede da barbearia.** Azulejo menta, piso xadrez, couro vinho e o emblema da casa. Aparece na abertura e na Home do app e no login do painel (`ShopScene`). O emblema é um modelo 3D (`docs/emblema-3d`) que gira com a inclinação do aparelho, o dedo ou o mouse.
 
-- Tokens: `packages/shared/src/tokens.ts`. O app os lê direto; o painel os aplica como variáveis CSS.
-- Fonte: Manrope, com números de largura fixa.
-- Tema claro usa um dourado mais escuro (#86621F) para manter contraste de texto; o cartão de fidelidade é escuro nos dois temas.
-- Contraste AA é verificado em teste para todos os textos sobre as três superfícies.
-- Gráficos: dourado e azul, par validado para daltonismo. Uma série só, sem legenda.
-- Componentes: `apps/mobile/src/ui` e `apps/admin/src/ui`. Não são compartilhados porque React Native e web têm bases diferentes.
-- Movimento: preenchimento do pente, contagem do saldo e entrada de painéis. Tudo desliga com movimento reduzido.
+- Cores em `packages/shared/src/tokens.ts`: `palettes` muda com o tema; `shop` (cenário e faixa de pontos) é igual nos dois.
+- Vinho (#7B1626) só para ação principal, meta e pontos. Preto no botão que fica sobre o azulejo.
+- Fonte: Archivo (licença OFL, em `apps/mobile/assets/fonts`). Títulos e números grandes na largura 118%, peso 800.
+- A cartela de dez carimbos (`StampCard`) mostra o progresso: um carimbo = um décimo da meta.
+- Gráficos: vinho e verde, par validado para daltonismo nos dois temas.
+- Cantos: 8 px em botões e campos, 12 px em cartões.
+- Sem foto cadastrada, ícone; nunca imagem que pareça foto real.
+- Movimento: preenchimento dos carimbos, contagem do saldo e entrada de painéis. Tudo desliga com movimento reduzido.
+
+## Painel
+
+- No tema claro, fundo menta e cartões brancos (`raised`); `lib/theme.ts` inverte os dois tokens.
+- `tiles` e `checker` trazem a parede e o piso para o topo do menu e a página Hoje. Não usar em outras telas.
+- Aba redonda preta: telas do mesmo assunto. Aba sublinhada: filtros dentro da tela.

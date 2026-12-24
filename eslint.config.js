@@ -12,6 +12,7 @@ export default tseslint.config(
   { languageOptions: { globals: { ...globals.node, ...globals.browser, Deno: 'readonly', EdgeRuntime: 'readonly' } } },
   {
     rules: {
+      '@typescript-eslint/no-require-imports': ['error', { allow: ['\\.(ttf|webp)$'] }], // o Metro só carrega fontes e imagens por require
       '@typescript-eslint/no-unused-expressions': 'off',
       '@typescript-eslint/no-unused-vars': [
         'error',

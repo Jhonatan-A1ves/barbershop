@@ -7,18 +7,41 @@
     "orientation": "portrait",
     "icon": "./assets/icon.png",
     "userInterfaceStyle": "automatic",
-    "backgroundColor": "#101114",
-    "ios": { "bundleIdentifier": "com.barbershop.cliente", "supportsTablet": true },
+    "backgroundColor": "#FFFFFF",
+    "ios": {
+      "bundleIdentifier": "com.barbershop.cliente",
+      "supportsTablet": true
+    },
     "android": {
       "package": "com.barbershop.cliente",
-      "adaptiveIcon": { "foregroundImage": "./assets/icon-foreground.png", "backgroundColor": "#101114" }
+      "adaptiveIcon": {
+        "foregroundImage": "./assets/icon-foreground.png",
+        "backgroundColor": "#CFE3DA"
+      }
     },
-    "web": { "bundler": "metro", "output": "single", "favicon": "./assets/icon.png" },
+    "web": {
+      "bundler": "metro",
+      "output": "single",
+      "favicon": "./assets/icon.png"
+    },
     "plugins": [
       "expo-router",
       "expo-secure-store",
       "expo-font",
-      ["expo-splash-screen", { "image": "./assets/icon-foreground.png", "imageWidth": 180, "backgroundColor": "#101114" }]
+      [
+        "expo-splash-screen",
+        {
+          "image": "./assets/icon-foreground.png",
+          "imageWidth": 180,
+          "backgroundColor": "#CFE3DA"
+        }
+      ],
+      [
+        "expo-notifications",
+        {
+          "color": "#7B1626"
+        }
+      ]
     ]
   }
 }

@@ -15,14 +15,14 @@ const KEY = 'theme';
 
 export function ThemeProvider({ children }: { children: ReactNode }) {
   const system = useColorScheme();
-  const [preference, setState] = useState<ThemePreference>('dark');
+  const [preference, setState] = useState<ThemePreference>('light');
   useEffect(() => {
     AsyncStorage.getItem(KEY).then(
-      (v) => (v === 'light' || v === 'system') && setState(v),
+      (v) => (v === 'dark' || v === 'system') && setState(v),
       () => {},
     );
   }, []);
-  const name = preference === 'system' ? (system === 'light' ? 'light' : 'dark') : preference;
+  const name = preference === 'system' ? (system === 'dark' ? 'dark' : 'light') : preference;
   const value = useMemo<Theme>(
     () => ({
       name,

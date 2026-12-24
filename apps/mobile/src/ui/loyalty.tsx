@@ -1,19 +1,19 @@
 import {
-  cardColors,
   duration,
   format,
   goalProgress,
   radius,
+  shop,
   type LoyaltyTransaction,
   type MyHome,
   type Reward,
 } from '@barbershop/shared';
 import { Image } from 'expo-image';
-import { LinearGradient } from 'expo-linear-gradient';
 import {
   ArrowDownLeft,
   ArrowUpRight,
   Beer,
+  Check,
   CupSoda,
   Gift,
   Lock,
@@ -35,7 +35,7 @@ import Animated, {
 import { supabaseUrl } from '~/lib/supabase';
 import { Row, Text, useTheme, useWide } from '.';
 
-function Tooth({ fill, index, height }: { fill: number; index: number; height: number }) {
+function Stamp({ fill, index, size }: { fill: number; index: number; size: number }) {
   const reduced = useReducedMotion();
   const level = useSharedValue(reduced ? fill : 0);
   useEffect(() => {
@@ -43,46 +43,44 @@ function Tooth({ fill, index, height }: { fill: number; index: number; height: n
       ? fill
       : withDelay(index * 55, withTiming(fill, { duration: duration.slow, easing: Easing.out(Easing.cubic) }));
   }, [fill, index, level, reduced]);
-  const animated = useAnimatedStyle(() => ({ height: level.value * height }));
+  const animated = useAnimatedStyle(() => ({ width: `${level.value * 110}%` }));
   return (
     <View
       style={{
         flex: 1,
-        height,
-        backgroundColor: cardColors.tooth,
-        borderBottomLeftRadius: 5,
-        borderBottomRightRadius: 5,
+        height: size,
+        borderRadius: 4,
+        borderWidth: 2,
+        borderColor: shop.white,
         overflow: 'hidden',
+        alignItems: 'center',
+        justifyContent: 'center',
       }}
     >
-      <Animated.View style={[{ backgroundColor: cardColors.gold }, animated]} />
+      <Animated.View style={[{ position: 'absolute', left: -1, top: -1, bottom: -1, backgroundColor: shop.white }, animated]} />
+      {fill === 1 ? (
+        <View style={{ zIndex: 1 }}>
+          <Check size={16} strokeWidth={3.5} color={shop.wine} />
+        </View>
+      ) : null}
     </View>
   );
 }
 
-/** Assinatura visual: um pente em que cada dente vale um décimo da meta (um corte pago). */
-export function Comb({ available, cost, height = 34 }: { available: number; cost: number; height?: number }) {
+/** Assinatura visual: a cartela de dez carimbos. Cada um vale um décimo da meta. */
+export function StampCard({ available, cost, size = 30 }: { available: number; cost: number; size?: number }) {
   const { teeth, ratio } = goalProgress(available, cost);
   return (
     <View
       accessible
       accessibilityRole="progressbar"
-      accessibilityLabel="Progresso até o corte gratuito"
+      accessibilityLabel="Progresso até o corte grátis"
       accessibilityValue={{ min: 0, max: 100, now: Math.round(ratio * 100) }}
+      style={{ flexDirection: 'row', gap: 5 }}
     >
-      <View
-        style={{
-          height: 9,
-          borderTopLeftRadius: 5,
-          borderTopRightRadius: 5,
-          backgroundColor: ratio > 0 ? cardColors.gold : cardColors.tooth,
-        }}
-      />
-      <View style={{ flexDirection: 'row', gap: 6 }}>
-        {teeth.map((fill, i) => (
-          <Tooth key={i} fill={fill} index={i} height={height} />
-        ))}
-      </View>
+      {teeth.map((fill, i) => (
+        <Stamp key={i} fill={fill} index={i} size={size} />
+      ))}
     </View>
   );
 }
@@ -108,60 +106,38 @@ export function useCountUp(target: number) {
   return reduced ? target : value;
 }
 
-export function LoyaltyCard({ home }: { home: MyHome }) {
-  const { wallet, goal, customer, unit } = home;
+/** Faixa vinho com o saldo e a cartela. Na Home ocupa a largura toda; na Carteira vira um cartão. */
+export function PointsBand({ home, card }: { home: MyHome; card?: boolean }) {
+  const { wallet, goal } = home;
   const shown = useCountUp(wallet.available);
   const progress = goal ? goalProgress(wallet.available, goal.points_cost) : null;
   return (
-    <LinearGradient
-      colors={[cardColors.from, cardColors.to]}
-      start={{ x: 0, y: 0 }}
-      end={{ x: 0.9, y: 1 }}
-      style={{
-        borderRadius: radius.xl,
-        borderWidth: 1,
-        borderColor: cardColors.edge,
-        padding: 22,
-        gap: 20,
-        boxShadow: '0 18px 40px rgba(0,0,0,0.35)',
-      }}
-    >
-      <View style={{ flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center' }}>
-        <Text weight={800} style={{ color: cardColors.text, letterSpacing: -0.3 }}>
-          {unit.name}
-        </Text>
-        <Text variant="small" weight={600} style={{ color: cardColors.muted }}>
-          {customer.full_name}
-        </Text>
-      </View>
+    <View style={{ backgroundColor: shop.wine, borderRadius: card ? radius.lg : 0, padding: 20, gap: 14 }}>
       <View
-        style={{ flexDirection: 'row', alignItems: 'flex-end', gap: 10 }}
         accessible
-        accessibilityLabel={`Você possui ${format.points(wallet.available)}`}
+        accessibilityLabel={`Você tem ${format.points(wallet.available)}`}
+        style={{ flexDirection: 'row', alignItems: 'baseline', justifyContent: 'space-between', gap: 12 }}
       >
-        <Text variant="hero" style={{ color: cardColors.text, fontSize: 64, lineHeight: 66 }}>
-          {format.integer(shown)}
+        <Text variant="hero" style={{ color: shop.white, fontSize: card ? 48 : 32, lineHeight: card ? 52 : 36 }}>
+          {format.integer(shown)} {wallet.available === 1 ? 'ponto' : 'pontos'}
         </Text>
-        <Text variant="heading" weight={600} style={{ color: cardColors.muted, paddingBottom: 8 }}>
-          {wallet.available === 1 ? 'ponto' : 'pontos'}
-        </Text>
+        {wallet.reserved > 0 ? (
+          <Text variant="small" weight={600} style={{ color: '#F3D9DD' }}>
+            {wallet.reserved} em reserva
+          </Text>
+        ) : null}
       </View>
       {goal && progress ? (
-        <View style={{ gap: 14 }}>
-          <Comb available={wallet.available} cost={goal.points_cost} />
-          <Text weight={600} style={{ color: cardColors.text }}>
+        <>
+          <StampCard available={wallet.available} cost={goal.points_cost} />
+          <Text weight={600} style={{ color: shop.white }}>
             {progress.reached
-              ? 'Seu corte gratuito está liberado.'
-              : `Faltam ${format.points(progress.missing)} para seu próximo corte gratuito.`}
+              ? 'Seu corte grátis está liberado.'
+              : `Faltam ${format.points(progress.missing)} para o corte grátis.`}
           </Text>
-        </View>
+        </>
       ) : null}
-      {wallet.reserved > 0 ? (
-        <Text variant="small" style={{ color: cardColors.muted }}>
-          {format.points(wallet.reserved)} em reserva até a retirada
-        </Text>
-      ) : null}
-    </LinearGradient>
+    </View>
   );
 }
 
@@ -191,12 +167,12 @@ export function RewardArt({ reward, height, iconSize = 34 }: { reward: Reward; h
     <View
       style={{
         height,
-        backgroundColor: reward.is_goal ? colors.goldSoft : colors.elevated,
+        backgroundColor: reward.is_goal ? colors.accentSoft : colors.elevated,
         alignItems: 'center',
         justifyContent: 'center',
       }}
     >
-      <Icon size={iconSize} color={reward.is_goal ? colors.gold : colors.muted} strokeWidth={1.4} />
+      <Icon size={iconSize} color={reward.is_goal ? colors.accent : colors.muted} strokeWidth={1.4} />
     </View>
   );
 }
@@ -241,7 +217,7 @@ export function RewardCard({
         <Text weight={700} numberOfLines={1}>
           {reward.name}
         </Text>
-        <Text variant="small" weight={700} tone="gold">
+        <Text variant="small" weight={700} tone="accent">
           {format.points(reward.points_cost)}
         </Text>
         <Text variant="small" tone={reward.available && enough ? 'successText' : 'muted'}>

@@ -17,6 +17,7 @@ import { rpc, supabase, useAction, useRows, useRpc, type Row } from '~/lib/api';
 import { useAuth } from '~/lib/auth';
 import { NewCustomerDialog, type CustomerHit } from '~/lib/customers';
 import {
+  Avatar,
   Badge,
   Button,
   Card,
@@ -96,7 +97,15 @@ export function Customers() {
             />
           }
           columns={[
-            { header: 'Cliente', cell: (c) => <Two title={c.full_name} sub={c.cpf_masked} /> },
+            {
+              header: 'Cliente',
+              cell: (c) => (
+                <span className="flex items-center gap-3">
+                  <Avatar name={c.full_name} />
+                  <Two title={c.full_name} sub={c.cpf_masked} />
+                </span>
+              ),
+            },
             {
               header: 'Telefone',
               hide: 'lg',
@@ -114,7 +123,11 @@ export function Customers() {
             },
             { header: 'Última visita', hide: 'sm', cell: (c) => (c.last_visit ? format.date(c.last_visit) : '—') },
             { header: 'Visitas', align: 'right', hide: 'lg', cell: (c) => c.visits },
-            { header: 'Pontos', align: 'right', cell: (c) => <b className="text-gold">{format.integer(c.balance)}</b> },
+            {
+              header: 'Pontos',
+              align: 'right',
+              cell: (c) => <b className="font-display text-lg text-accent">{format.integer(c.balance)}</b>,
+            },
           ]}
         />
       </div>
@@ -244,9 +257,7 @@ export function CustomerDetail() {
         <div className="flex flex-col gap-4">
           <Card>
             <p className="font-semibold text-muted">Pontos disponíveis</p>
-            <p className="text-[44px] leading-tight font-extrabold tracking-[-0.04em] text-gold">
-              {format.integer(w.balance - w.reserved)}
-            </p>
+            <p className="text-[44px] leading-tight font-display text-accent">{format.integer(w.balance - w.reserved)}</p>
             <dl className="mt-3 grid grid-cols-3 gap-3 border-t pt-4">
               <Fact label="Reservados" value={w.reserved} />
               <Fact label="Acumulados" value={w.total_earned} />

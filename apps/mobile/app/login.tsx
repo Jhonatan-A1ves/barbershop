@@ -60,7 +60,7 @@ export default function Login() {
       <Button title="Receber código" loading={loading} disabled={digits(cpf).length < 11} onPress={() => void submit()} />
       <Text variant="small" tone="muted">
         Primeira vez aqui?{' '}
-        <Text variant="small" weight={700} tone="gold" onPress={() => router.replace('/signup')}>
+        <Text variant="small" weight={700} tone="accent" onPress={() => router.replace('/signup')}>
           Faça seu cadastro
         </Text>
       </Text>

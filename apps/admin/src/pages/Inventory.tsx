@@ -433,7 +433,7 @@ export function InventoryCount() {
                 inputMode="numeric"
                 value={counts[x.id] ?? ''}
                 onChange={(e) => setCounts({ ...counts, [x.id]: e.target.value.replace(/\D/g, '') })}
-                className="h-10 w-20 rounded-[10px] border border-line-strong bg-bg px-3 text-right font-bold focus:border-gold focus:outline-none"
+                className="h-10 w-20 rounded-md border border-line-strong bg-bg px-3 text-right font-bold focus:border-accent focus:outline-none"
               />
             ),
           },

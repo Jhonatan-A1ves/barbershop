@@ -1,56 +1,32 @@
-import { cardColors, radius, space } from '@barbershop/shared';
-import { LinearGradient } from 'expo-linear-gradient';
+import { space } from '@barbershop/shared';
 import { useRouter } from 'expo-router';
-import { useEffect, useState } from 'react';
-import { View } from 'react-native';
-import { useReducedMotion } from 'react-native-reanimated';
+import { useWindowDimensions, View } from 'react-native';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { Button, Screen, Text } from '~/ui';
-import { Comb } from '~/ui/loyalty';
+import { ShopScene } from '~/ui/shop';
 
 export default function Welcome() {
   const router = useRouter();
-  const reduced = useReducedMotion();
-  const [cuts, setCuts] = useState(reduced ? 10 : 0);
-  useEffect(() => {
-    if (reduced) return;
-    const t = setTimeout(() => setCuts(10), 350);
-    return () => clearTimeout(t);
-  }, [reduced]);
+  const insets = useSafeAreaInsets();
+  const { width, height } = useWindowDimensions();
+  const scene = Math.max(300, Math.min(620, height * 0.62)) + insets.top;
   return (
     <Screen
+      hero={
+        <View style={{ height: scene }}>
+          <ShopScene width={width} height={scene} top={insets.top + 12} />
+        </View>
+      }
       footer={
         <View style={{ gap: space.xs }}>
           <Button title="Entrar com CPF" onPress={() => router.push('/login')} />
-          <Button kind="ghost" title="Quero me cadastrar" onPress={() => router.push('/signup')} />
+          <Button kind="secondary" title="Quero me cadastrar" onPress={() => router.push('/signup')} />
         </View>
       }
     >
-      <View style={{ flex: 1, justifyContent: 'center', gap: space.xl, paddingVertical: space.lg }}>
-        <LinearGradient
-          colors={[cardColors.from, cardColors.to]}
-          style={{
-            borderRadius: radius.xl,
-            borderWidth: 1,
-            borderColor: cardColors.edge,
-            padding: 24,
-            paddingBottom: 30,
-            gap: 26,
-          }}
-        >
-          <Text weight={800} style={{ color: cardColors.text }}>
-            Corte Fino
-          </Text>
-          <Comb available={cuts * 10} cost={100} height={72} />
-        </LinearGradient>
-        <View style={{ gap: space.sm }}>
-          <Text variant="hero" accessibilityRole="header" style={{ fontSize: 40, lineHeight: 44 }}>
-            Dez cortes pagos, o próximo é por nossa conta.
-          </Text>
-          <Text tone="muted" style={{ fontSize: 16, lineHeight: 24 }}>
-            Cada atendimento vira pontos. Troque por corte, bebidas e produtos quando quiser.
-          </Text>
-        </View>
-      </View>
+      <Text center tone="muted" style={{ fontSize: 17, lineHeight: 26 }}>
+        Seus atendimentos viram pontos, e os pontos viram cortes.
+      </Text>
     </Screen>
   );
 }

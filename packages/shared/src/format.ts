@@ -30,6 +30,35 @@ export function dayLabel(iso: string, now = new Date(), tz = TIMEZONE) {
   if (day === localDay(new Date(now.getTime() - 86_400_000), tz)) return 'Ontem';
   return fmt(iso, { day: 'numeric', month: 'long' }, tz);
 }
+/** Data e hora de parede no fuso da unidade -> instante ISO. */
+export function zonedIso(day: string, time: string, tz = TIMEZONE) {
+  const guess = new Date(`${day}T${time}:00Z`);
+  const wall = new Intl.DateTimeFormat('sv-SE', { timeZone: tz, dateStyle: 'short', timeStyle: 'medium' }).format(guess);
+  return new Date(2 * guess.getTime() - Date.parse(`${wall.replace(' ', 'T')}Z`)).toISOString();
+}
+export const addDays = (day: string, n: number) =>
+  new Date(Date.parse(`${day}T12:00:00Z`) + n * 86_400_000).toISOString().slice(0, 10);
+
+/** Dias corridos a partir de hoje, no fuso da unidade: [{ day: '2026-12-26', weekday: 6 }, ...]. */
+export function nextDays(count: number, now = new Date(), tz = TIMEZONE) {
+  const start = Date.parse(`${localDay(now, tz)}T12:00:00Z`);
+  return Array.from({ length: count + 1 }, (_, i) => {
+    const d = new Date(start + i * 86_400_000);
+    return { day: d.toISOString().slice(0, 10), weekday: d.getUTCDay() };
+  });
+}
+const WEEKDAYS = ['dom', 'seg', 'ter', 'qua', 'qui', 'sex', 'sáb'];
+export const weekdayShort = (weekday: number) => WEEKDAYS[weekday] ?? '';
+export const WEEKDAY_NAMES = ['Domingo', 'Segunda', 'Terça', 'Quarta', 'Quinta', 'Sexta', 'Sábado'];
+
+/** "hoje", "amanhã" ou "sáb, 26 de dezembro" (curto: "sáb, 26/12"). */
+export function whenLabel(iso: string, now = new Date(), tz = TIMEZONE, short = false) {
+  const day = localDay(new Date(iso), tz);
+  if (day === localDay(now, tz)) return 'hoje';
+  if (day === localDay(new Date(now.getTime() + 86_400_000), tz)) return 'amanhã';
+  return `${weekdayShort(new Date(`${day}T12:00:00Z`).getUTCDay())}, ${fmt(iso, short ? { day: '2-digit', month: '2-digit' } : { day: 'numeric', month: 'long' }, tz)}`;
+}
+export const whenShort = (iso: string) => whenLabel(iso, new Date(), TIMEZONE, true);
 export const firstName = (name: string) => name.trim().split(/\s+/)[0] ?? '';
 export const initials = (name: string) => {
   const parts = name.trim().split(/\s+/);

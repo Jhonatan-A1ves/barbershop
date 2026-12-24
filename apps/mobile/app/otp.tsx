@@ -81,7 +81,7 @@ export default function Otp() {
                 height: 64,
                 borderRadius: radius.md,
                 borderWidth: 1.5,
-                borderColor: error ? colors.danger : i === code.length && left > 0 ? colors.gold : colors.border,
+                borderColor: error ? colors.danger : i === code.length && left > 0 ? colors.accent : colors.border,
                 backgroundColor: colors.surface,
                 alignItems: 'center',
                 justifyContent: 'center',
@@ -115,7 +115,7 @@ export default function Otp() {
       <View style={{ gap: space.xs }}>
         <View style={{ height: 4, borderRadius: 2, backgroundColor: colors.elevated, overflow: 'hidden' }}>
           <View
-            style={{ height: 4, width: `${(left / 60) * 100}%`, backgroundColor: left > 10 ? colors.gold : colors.warning }}
+            style={{ height: 4, width: `${(left / 60) * 100}%`, backgroundColor: left > 10 ? colors.accent : colors.warning }}
           />
         </View>
         <Text variant="small" tone={left > 10 ? 'muted' : 'warningText'}>

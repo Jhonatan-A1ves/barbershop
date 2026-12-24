@@ -84,7 +84,7 @@ export function Reports() {
               aria-current={r === active}
               onClick={() => setActive(r)}
               className={cx(
-                'h-10 rounded-[10px] px-3 text-left font-semibold whitespace-nowrap transition',
+                'h-10 rounded-md px-3 text-left font-semibold whitespace-nowrap transition',
                 r === active ? 'bg-elevated' : 'text-muted hover:text-ink',
               )}
             >

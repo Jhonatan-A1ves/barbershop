@@ -43,7 +43,7 @@ function Scanner({ onCode }: { onCode: (code: string) => void }) {
   return error ? (
     <p className="text-warn">{error}</p>
   ) : (
-    <video ref={video} muted playsInline className="aspect-square w-full rounded-[14px] bg-bg object-cover" />
+    <video ref={video} muted playsInline className="aspect-square w-full rounded-lg bg-bg object-cover" />
   );
 }
 
@@ -121,7 +121,7 @@ export function Redemptions() {
             header: 'Situação',
             hide: 'sm',
             cell: (r) => (
-              <Badge tone={r.status === 'reserved' ? 'gold' : r.status === 'completed' ? 'ok' : 'muted'}>
+              <Badge tone={r.status === 'reserved' ? 'accent' : r.status === 'completed' ? 'ok' : 'muted'}>
                 {redemptionStatuses[r.status as RedemptionStatus]}
               </Badge>
             ),
@@ -143,7 +143,7 @@ export function Redemptions() {
         {found ? (
           <div className="flex flex-col gap-5">
             <dl className="grid grid-cols-3 gap-4">
-              <Fact label="Pontos" value={found.points} tone="gold" />
+              <Fact label="Pontos" value={found.points} tone="accent" />
               <Fact label="Código" value={found.code} />
               <Fact label="Situação" value={redemptionStatuses[found.status as RedemptionStatus]} />
             </dl>
@@ -231,7 +231,7 @@ export function Rewards() {
             header: 'Situação',
             cell: (r) => (
               <span className="flex gap-1.5">
-                {r.is_goal ? <Badge tone="gold">Meta</Badge> : null}
+                {r.is_goal ? <Badge tone="accent">Meta</Badge> : null}
                 {r.is_featured ? <Badge>Destaque</Badge> : null}
                 {r.is_active ? null : <Badge tone="bad">Inativa</Badge>}
               </span>
@@ -335,7 +335,7 @@ export function LoyaltyRules() {
                 aria-label={`Pontos de ${i.name}`}
                 inputMode="numeric"
                 defaultValue={i.points_earned}
-                className="h-9 w-16 rounded-[10px] border border-line-strong bg-bg px-2 text-right font-bold text-ink focus:border-gold focus:outline-none"
+                className="h-9 w-16 rounded-md border border-line-strong bg-bg px-2 text-right font-bold text-ink focus:border-accent focus:outline-none"
                 onKeyDown={(e) => e.key === 'Enter' && e.currentTarget.blur()}
                 onBlur={(e) => {
                   const v = Number(e.target.value);
@@ -352,7 +352,7 @@ export function LoyaltyRules() {
   );
   return (
     <>
-      <PageHeader title="Fidelidade">
+      <PageHeader title="Pontos">
         <Button icon={Plus} onClick={() => setEditing({ multiplier: 2, is_active: false })}>
           Nova campanha
         </Button>

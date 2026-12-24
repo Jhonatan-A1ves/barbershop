@@ -125,11 +125,7 @@ export function EntityForm({
                 return (
                   <div className="flex items-end gap-4">
                     {field.value ? (
-                      <img
-                        src={imageUrl(field.value as string)}
-                        alt="Imagem atual"
-                        className="size-16 rounded-[10px] object-cover"
-                      />
+                      <img src={imageUrl(field.value as string)} alt="Imagem atual" className="size-16 rounded-md object-cover" />
                     ) : null}
                     <Input
                       label={common.label}

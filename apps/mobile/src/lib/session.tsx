@@ -1,6 +1,7 @@
 import type { Session } from '@supabase/supabase-js';
 import { useQueryClient } from '@tanstack/react-query';
 import { createContext, use, useEffect, useState, type ReactNode } from 'react';
+import { clearReminders } from './reminders';
 import { supabase } from './supabase';
 
 const SessionContext = createContext<{ session: Session | null; ready: boolean }>({ session: null, ready: false });
@@ -16,7 +17,10 @@ export function SessionProvider({ children }: { children: ReactNode }) {
     );
     const { data } = supabase.auth.onAuthStateChange((event, session) => {
       setState({ session, ready: true });
-      if (event === 'SIGNED_OUT') client.clear(); // nada do cliente anterior fica em memória
+      if (event === 'SIGNED_OUT') {
+        client.clear();
+        clearReminders().catch(() => {});
+      } // nada do cliente anterior fica em memória
     });
     return () => data.subscription.unsubscribe();
   }, [client]);

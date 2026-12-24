@@ -1,29 +1,17 @@
 import { useState, type FormEvent, type ReactNode } from 'react';
-import { Mark } from '~/Mark';
+import { Mark, ShopScene } from '~/Mark';
 import { isConfigured, supabase } from '~/lib/api';
 import { Button, Input } from '~/ui';
 
 const Frame = ({ title, text, children }: { title: string; text: string; children: ReactNode }) => (
   <main className="grid min-h-dvh lg:grid-cols-[1.1fr_1fr]">
     <div aria-hidden className="relative hidden overflow-hidden border-r bg-surface lg:block">
-      {/* O pente em escala de vitrine: dez dentes, dez cortes. */}
-      <div className="absolute inset-x-[12%] top-0 flex h-[62%] gap-[1.6%]">
-        {Array.from({ length: 10 }, (_, i) => (
-          <span
-            key={i}
-            className="flex-1 rounded-b-[14px]"
-            style={{ background: i < 7 ? 'var(--c-gold)' : 'var(--c-elevated)' }}
-          />
-        ))}
-      </div>
-      <p className="absolute bottom-12 left-[12%] max-w-sm text-4xl leading-[1.1] font-extrabold tracking-tight">
-        Dez cortes pagos, o próximo é por conta da casa.
-      </p>
+      <ShopScene className="absolute inset-0 size-full" />
     </div>
     <div className="grid place-items-center px-5 py-10">
       <div className="w-full max-w-sm">
-        <Mark className="mb-8 h-7" />
-        <h1 className="text-[26px] font-extrabold tracking-tight">{title}</h1>
+        <Mark className="mb-6 size-20 lg:hidden" />
+        <h1 className="text-[26px] font-display">{title}</h1>
         <p className="mt-1 mb-6 text-muted">{text}</p>
         {children}
       </div>

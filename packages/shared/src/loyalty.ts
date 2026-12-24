@@ -1,4 +1,4 @@
-/** O "pente": cada dente é uma fração igual da meta. Regra pura, usada pelo app e pelo painel. */
+/** A cartela: cada carimbo é uma fração igual da meta. Regra pura, usada pelo app e pelo painel. */
 export function goalProgress(available: number, cost: number, teeth = 10) {
   const capped = Math.max(0, Math.min(available, cost));
   const perTooth = cost / teeth;

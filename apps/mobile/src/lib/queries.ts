@@ -1,4 +1,14 @@
-import type { LoyaltyTransaction, MyHome, Notification, Redemption, Reward } from '@barbershop/shared';
+import type {
+  BookingOptions,
+  LoyaltyTransaction,
+  MyAppointment,
+  MyHome,
+  Plan,
+  Slot,
+  Notification,
+  Redemption,
+  Reward,
+} from '@barbershop/shared';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { ApiError, rpc, supabase } from './supabase';
 
@@ -19,6 +29,17 @@ export type Visit = {
 };
 
 export const useHome = () => useQuery({ queryKey: ['home'], queryFn: () => rpc<MyHome>('my_home') });
+export const useBookingOptions = () => useQuery({ queryKey: ['booking'], queryFn: () => rpc<BookingOptions>('booking_options') });
+export const useAppointments = () =>
+  useQuery({ queryKey: ['appointments'], queryFn: () => rpc<MyAppointment[]>('my_appointments') });
+export const usePlans = () => useQuery({ queryKey: ['plans'], queryFn: () => rpc<Plan[]>('list_plans') });
+export const useSlots = (services: string[], day: string | null, staff: string | null) =>
+  useQuery({
+    queryKey: ['slots', [...services].sort(), day, staff],
+    queryFn: () => rpc<Slot[]>('available_slots', { p_services: services, p_day: day, p_staff: staff }),
+    enabled: services.length > 0 && day !== null,
+    staleTime: 10_000, // outra pessoa pode reservar enquanto o cliente escolhe
+  });
 export const useRewards = () => useQuery({ queryKey: ['rewards'], queryFn: () => rpc<Reward[]>('my_rewards') });
 export const useTransactions = (limit: number) =>
   useQuery({

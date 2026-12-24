@@ -1,5 +1,17 @@
 import { describe, expect, it } from 'vitest';
-import { format, goalProgress, isValidCpf, isValidPhone, maskCpf, maskPhone, palettes, parseBirthDate } from './index.ts';
+import {
+  emblem,
+  emblemPose,
+  frameOpacity,
+  format,
+  goalProgress,
+  isValidCpf,
+  isValidPhone,
+  maskCpf,
+  maskPhone,
+  palettes,
+  parseBirthDate,
+} from './index.ts';
 
 const luminance = (hex: string) => {
   const c = [1, 3, 5]
@@ -36,6 +48,45 @@ describe('valores', () => {
     expect(format.localDay(new Date('2026-01-01T03:00:00Z'))).toBe('2025-12-31');
   });
 });
+describe('emblema 3D', () => {
+  it('sempre mostra um ângulo inteiro e mistura só com o vizinho', () => {
+    for (const p of [-5, 0, 3.25, 12, 15.9, 16, 99]) {
+      const o = Array.from({ length: emblem.frames }, (_, i) => frameOpacity(i, p));
+      expect(o.filter((x) => x === 1)).toHaveLength(1);
+      expect(o.filter((x) => x > 0).length).toBeLessThanOrEqual(2);
+    }
+    expect(frameOpacity(4, 3.25)).toBe(0.25);
+  });
+  it('navalhas começam fechadas e abrem; a tesoura corta sem passar do ponto', () => {
+    expect(emblemPose(0)).toMatchObject({ left: emblem.fold, right: emblem.fold, snip: emblem.open });
+    expect(Math.abs(emblemPose(3000).left)).toBeLessThan(0.1);
+    expect(emblemPose(600).left).toBeLessThan(emblemPose(600).right); // uma depois da outra
+    expect(emblemPose(1700 + 180).snip).toBeCloseTo(0);
+    for (let ms = 0; ms < 30_000; ms += 37) {
+      const p = emblemPose(ms);
+      expect(p.snip).toBeGreaterThanOrEqual(0);
+      expect(Math.max(p.left, p.right)).toBeLessThanOrEqual(emblem.fold);
+      expect(Math.min(p.left, p.right)).toBeGreaterThan(-12);
+      expect(p.turn).toBeGreaterThanOrEqual(0);
+      expect(p.turn).toBeLessThanOrEqual(emblem.frames - 1);
+    }
+  });
+});
+describe('agenda', () => {
+  it('converte hora de parede da unidade para o instante certo', () => {
+    expect(format.zonedIso('2026-12-24', '14:30')).toBe('2026-12-24T18:30:00.000Z');
+    expect(format.addDays('2026-12-31', 1)).toBe('2027-01-01');
+  });
+  it('gera dias e rótulos no fuso da unidade', () => {
+    const now = new Date('2026-12-24T03:30:00Z'); // 23:30 do dia 23 em Cuiabá
+    expect(format.nextDays(1, now)).toEqual([
+      { day: '2026-12-23', weekday: 3 },
+      { day: '2026-12-24', weekday: 4 },
+    ]);
+    expect(format.whenLabel('2026-12-24T13:00:00Z', now)).toBe('amanhã');
+    expect(format.whenLabel('2026-12-26T13:00:00Z', now)).toBe('sáb, 26 de dezembro');
+  });
+});
 describe('progresso', () => {
   it('80 de 100 pontos preenche oito dentes e faltam 20', () => {
     const p = goalProgress(80, 100);
@@ -48,9 +99,9 @@ describe('progresso', () => {
 describe('contraste (WCAG AA)', () => {
   for (const [name, p] of Object.entries(palettes))
     it(name, () => {
-      for (const fg of ['text', 'muted', 'gold', 'dangerText', 'successText', 'warningText'] as const)
+      for (const fg of ['text', 'muted', 'accent', 'dangerText', 'successText', 'warningText'] as const)
         for (const bg of ['background', 'surface', 'elevated'] as const)
           expect(contrast(p[fg], p[bg]), `${fg}/${bg}`).toBeGreaterThanOrEqual(4.5);
-      expect(contrast(p.onGold, p.gold)).toBeGreaterThanOrEqual(4.5);
+      expect(contrast(p.onAccent, p.accent)).toBeGreaterThanOrEqual(4.5);
     });
 });

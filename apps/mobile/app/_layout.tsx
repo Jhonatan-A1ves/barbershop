@@ -1,10 +1,4 @@
-import {
-  Manrope_500Medium,
-  Manrope_600SemiBold,
-  Manrope_700Bold,
-  Manrope_800ExtraBold,
-  useFonts,
-} from '@expo-google-fonts/manrope';
+import { useFonts } from 'expo-font';
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { Stack } from 'expo-router';
 import * as SplashScreen from 'expo-splash-screen';
@@ -21,7 +15,12 @@ const client = new QueryClient({ defaultOptions: { queries: { staleTime: 30_000,
 function Navigator() {
   const { colors, name } = useTheme();
   const { session, ready } = useSession();
-  const [fonts, fontError] = useFonts({ Manrope_500Medium, Manrope_600SemiBold, Manrope_700Bold, Manrope_800ExtraBold });
+  const [fonts, fontError] = useFonts({
+    'Archivo-Medium': require('../assets/fonts/Archivo-Medium.ttf'),
+    'Archivo-SemiBold': require('../assets/fonts/Archivo-SemiBold.ttf'),
+    'Archivo-Bold': require('../assets/fonts/Archivo-Bold.ttf'),
+    'ArchivoExpanded-ExtraBold': require('../assets/fonts/ArchivoExpanded-ExtraBold.ttf'),
+  });
   const loaded = ready && (fonts || Boolean(fontError));
   useEffect(() => {
     if (loaded) void SplashScreen.hideAsync();
@@ -37,6 +36,8 @@ function Navigator() {
           <Stack.Screen name="reward/[id]" />
           <Stack.Screen name="redemption/[id]" />
           <Stack.Screen name="notifications" />
+          <Stack.Screen name="appointment/[id]" />
+          <Stack.Screen name="plans" />
           <Stack.Screen name="settings" />
         </Stack.Protected>
         <Stack.Protected guard={!session}>

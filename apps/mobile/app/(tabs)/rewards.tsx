@@ -25,7 +25,7 @@ export default function Rewards() {
       maxWidth={wide ? 1000 : 560}
       refresh={() => client.invalidateQueries()}
       right={
-        <Text weight={700} tone="gold">
+        <Text weight={700} tone="accent">
           {format.points(available)}
         </Text>
       }

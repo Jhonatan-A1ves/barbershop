@@ -16,6 +16,9 @@ const loyalty = () => import('./pages/Loyalty');
 
 const pages = {
   '/dashboard': page(() => import('./pages/Dashboard'), 'Dashboard'),
+  '/agenda': page(() => import('./pages/Schedule'), 'Schedule'),
+  '/planos': page(() => import('./pages/Plans'), 'Plans'),
+  '/avaliacoes': page(() => import('./pages/Reviews'), 'Reviews'),
   '/pdv': page(() => import('./pages/Pos'), 'Pos'),
   '/vendas': page(commerce, 'Sales'),
   '/caixa': page(commerce, 'Cash'),

@@ -1,3 +1,4 @@
+import { format } from '@barbershop/shared';
 import { flexRender, getCoreRowModel, useReactTable, type ColumnDef } from '@tanstack/react-table';
 import { ChevronLeft, ChevronRight, CircleAlert, LoaderCircle, Search, X, type LucideIcon } from 'lucide-react';
 import { Dialog as D, Switch as S } from 'radix-ui';
@@ -16,7 +17,7 @@ import type { Row } from '~/lib/api';
 export const cx = (...c: (string | false | null | undefined)[]) => c.filter(Boolean).join(' ');
 
 const buttonKinds = {
-  primary: 'bg-gold text-on-gold hover:brightness-110',
+  primary: 'bg-accent text-on-accent hover:brightness-110',
   secondary: 'border border-line-strong hover:bg-elevated',
   ghost: 'text-muted hover:text-ink hover:bg-elevated',
   danger: 'border border-line-strong text-bad hover:bg-elevated',
@@ -35,7 +36,7 @@ export function Button({
       type="button"
       disabled={disabled || loading}
       className={cx(
-        'inline-flex h-10 shrink-0 items-center justify-center gap-2 rounded-[10px] px-4 font-semibold whitespace-nowrap transition disabled:cursor-not-allowed disabled:opacity-45',
+        'inline-flex h-10 shrink-0 items-center justify-center gap-2 rounded-md px-4 font-semibold whitespace-nowrap transition disabled:cursor-not-allowed disabled:opacity-45',
         buttonKinds[kind],
         className,
       )}
@@ -57,7 +58,7 @@ export const IconButton = ({
     aria-label={label}
     title={label}
     className={cx(
-      'relative grid size-10 shrink-0 place-items-center rounded-[10px] text-muted transition hover:bg-elevated hover:text-ink disabled:opacity-40',
+      'relative grid size-10 shrink-0 place-items-center rounded-md text-muted transition hover:bg-elevated hover:text-ink disabled:opacity-40',
       className,
     )}
     {...rest}
@@ -67,7 +68,7 @@ export const IconButton = ({
 );
 
 const control =
-  'w-full rounded-[10px] border border-line-strong bg-bg px-3 text-ink placeholder:text-muted/70 focus:border-gold focus:outline-none disabled:opacity-50 aria-invalid:border-bad';
+  'w-full rounded-md border border-line-strong bg-bg px-3 text-ink placeholder:text-muted/70 focus:border-accent focus:outline-none disabled:opacity-50 aria-invalid:border-bad';
 type FieldProps = { label: string; error?: string; hint?: string; className?: string };
 function Wrap({
   label,
@@ -150,7 +151,7 @@ export function Toggle({
         checked={checked}
         onCheckedChange={onChange}
         disabled={disabled}
-        className="h-6 w-11 shrink-0 rounded-full bg-line-strong transition disabled:opacity-40 data-[state=checked]:bg-gold"
+        className="h-6 w-11 shrink-0 rounded-full bg-line-strong transition disabled:opacity-40 data-[state=checked]:bg-accent"
       >
         <S.Thumb className="block size-5 translate-x-0.5 rounded-full bg-white transition data-[state=checked]:translate-x-[22px]" />
       </S.Root>
@@ -219,7 +220,7 @@ export function Dialog({
             'fixed z-50 flex flex-col bg-surface shadow-2xl',
             side
               ? 'anim-slide inset-y-0 right-0 w-full max-w-lg border-l'
-              : cx('anim-rise inset-x-3 top-[8vh] mx-auto max-h-[84vh] rounded-[18px] border', wide ? 'max-w-3xl' : 'max-w-md'),
+              : cx('anim-rise inset-x-3 top-[8vh] mx-auto max-h-[84vh] rounded-xl border', wide ? 'max-w-3xl' : 'max-w-md'),
           )}
         >
           <div className="flex items-start justify-between gap-4 px-6 pt-5 pb-3">
@@ -287,14 +288,19 @@ export function ReasonDialog({
 
 const tones = {
   muted: 'bg-elevated text-muted',
-  gold: 'bg-gold-soft text-gold',
+  accent: 'bg-accent-soft text-accent',
   ok: 'bg-elevated text-ok',
   warn: 'bg-elevated text-warn',
   bad: 'bg-elevated text-bad',
 };
 export type Tone = keyof typeof tones;
 export const Badge = ({ tone = 'muted', children }: { tone?: Tone; children: ReactNode }) => (
-  <span className={cx('inline-flex h-6 items-center rounded-md px-2 text-xs font-bold whitespace-nowrap', tones[tone])}>
+  <span
+    className={cx(
+      'inline-flex h-6 items-center gap-1.5 rounded-full px-2.5 text-xs font-bold before:size-1.5 before:rounded-full before:bg-current whitespace-nowrap',
+      tones[tone],
+    )}
+  >
     {children}
   </span>
 );
@@ -309,18 +315,41 @@ export const Card = ({
   children: ReactNode;
   className?: string;
 }) => (
-  <section className={cx('min-w-0 rounded-[18px] bg-surface p-5', className)}>
+  <section className={cx('raised min-w-0 rounded-xl bg-surface p-6', className)}>
     {title || action ? (
       <div className="mb-4 flex min-h-7 items-center justify-between gap-3">
-        <h2 className="font-bold tracking-tight">{title}</h2>
+        <h2 className="text-[17px] tracking-tight">{title}</h2>
         {action}
       </div>
     ) : null}
     {children}
   </section>
 );
+/** Iniciais do cliente num disco de cor estável: ajuda a achar a mesma pessoa em telas diferentes. */
+const discs = [
+  'bg-[#7B1626] text-white',
+  'bg-[#1A1113] text-white',
+  'bg-[#0F6640] text-white',
+  'bg-[#B4D2C6] text-[#1A1113]',
+  'bg-[#F7E6E8] text-[#7B1626]',
+];
+export function Avatar({ name, className }: { name: string; className?: string }) {
+  const n = [...name].reduce((t, c) => (t * 31 + c.charCodeAt(0)) % 997, 7);
+  return (
+    <span
+      aria-hidden
+      className={cx(
+        'grid size-10 shrink-0 place-items-center rounded-full text-[13px] font-extrabold ring-1 ring-line',
+        discs[n % discs.length],
+        className,
+      )}
+    >
+      {format.initials(name)}
+    </span>
+  );
+}
 export const Skeleton = ({ className }: { className?: string }) => (
-  <div aria-hidden className={cx('animate-pulse rounded-[12px] bg-elevated', className)} />
+  <div aria-hidden className={cx('animate-pulse rounded-lg bg-elevated', className)} />
 );
 export const Empty = ({
   icon: Icon,
@@ -334,7 +363,7 @@ export const Empty = ({
   action?: ReactNode;
 }) => (
   <div className="flex flex-col items-center gap-1.5 px-6 py-14 text-center">
-    <Icon className="mb-1 size-7 text-gold" strokeWidth={1.6} />
+    <Icon className="mb-1 size-7 text-accent" strokeWidth={1.6} />
     <p className="font-bold">{title}</p>
     {text ? <p className="max-w-sm text-muted">{text}</p> : null}
     {action ? <div className="mt-3">{action}</div> : null}
@@ -346,7 +375,7 @@ export const Failed = ({ error, retry }: { error: Error; retry: () => void }) =>
 
 export const PageHeader = ({ title, children }: { title: string; children?: ReactNode }) => (
   <header className="mb-5 flex flex-wrap items-center justify-between gap-3">
-    <h1 className="text-[26px] leading-tight font-extrabold tracking-tight">{title}</h1>
+    <h1 className="text-[30px] leading-tight font-display">{title}</h1>
     {children ? <div className="flex flex-wrap items-center gap-2">{children}</div> : null}
   </header>
 );
@@ -370,7 +399,7 @@ export function Tabs<T extends string>({
           onClick={() => onChange(o.value)}
           className={cx(
             '-mb-px h-10 border-b-2 px-3 font-semibold whitespace-nowrap transition',
-            o.value === value ? 'border-gold text-ink' : 'border-transparent text-muted hover:text-ink',
+            o.value === value ? 'border-accent text-ink' : 'border-transparent text-muted hover:text-ink',
           )}
         >
           {o.label}
@@ -429,7 +458,7 @@ export function Table<T extends Row>({
   const cls = (i: number) => cx(columns[i]!.align === 'right' && 'text-right', columns[i]!.hide && hidden[columns[i]!.hide]);
   const last = paging ? Math.max(0, Math.ceil(paging.total / paging.size) - 1) : 0;
   return (
-    <div className="overflow-hidden rounded-[18px] bg-surface">
+    <div className="overflow-hidden rounded-xl bg-surface">
       <div className="overflow-x-auto">
         <table className="w-full border-collapse">
           <thead>
@@ -502,10 +531,10 @@ export const Two = ({ title, sub }: { title: ReactNode; sub?: ReactNode }) => (
     {sub ? <div className="text-[13px] text-muted">{sub}</div> : null}
   </div>
 );
-export const Fact = ({ label, value, tone }: { label: string; value: ReactNode; tone?: 'gold' | 'bad' }) => (
+export const Fact = ({ label, value, tone }: { label: string; value: ReactNode; tone?: 'accent' | 'bad' }) => (
   <div>
     <dt className="text-[13px] text-muted">{label}</dt>
-    <dd className={cx('text-lg font-bold tracking-tight', tone === 'gold' && 'text-gold', tone === 'bad' && 'text-bad')}>
+    <dd className={cx('text-lg font-bold tracking-tight', tone === 'accent' && 'text-accent', tone === 'bad' && 'text-bad')}>
       {value}
     </dd>
   </div>

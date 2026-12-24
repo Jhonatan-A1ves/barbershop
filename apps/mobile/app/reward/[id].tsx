@@ -44,7 +44,7 @@ export default function RewardDetail() {
         <Text variant="title" accessibilityRole="header">
           {reward.name}
         </Text>
-        <Text variant="heading" tone="gold">
+        <Text variant="heading" tone="accent">
           {format.points(reward.points_cost)}
         </Text>
         {reward.description ? <Text tone="muted">{reward.description}</Text> : null}
