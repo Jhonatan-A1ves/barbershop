@@ -16,3 +16,9 @@
 - No tema claro, fundo menta e cartões brancos (`raised`); `lib/theme.ts` inverte os dois tokens.
 - `tiles` e `checker` trazem a parede e o piso para o topo do menu e a página Hoje. Não usar em outras telas.
 - Aba redonda preta: telas do mesmo assunto. Aba sublinhada: filtros dentro da tela.
+
+## Ilustrações, cartão e comemoração
+
+- Item sem foto usa a ilustração 3D escolhida por `itemArt` (`packages/shared/src/items.ts`). Foto cadastrada sempre vence.
+- `LoyaltyCard` (Carteira) inclina com o aparelho ou com o dedo pelo gesto comum `useTilt`, o mesmo do emblema. Com movimento reduzido fica parado.
+- `PointsCelebration` aparece uma vez por crédito. Confete só ao completar a meta e nunca com movimento reduzido.

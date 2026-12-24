@@ -6,6 +6,7 @@ import {
   FLOOR,
   floorPath,
   frameOpacity,
+  itemArt,
   partAngle,
   restPose,
   shop,
@@ -22,6 +23,15 @@ const image = (name: string) => files[`../../../packages/shared/assets/emblem/${
 const frames = Array.from({ length: emblem.frames }, (_, i) => image(String(i).padStart(2, '0')));
 const transform = (p: (typeof emblemParts)[number], pose: EmblemPose, shadow: boolean) =>
   `translate(${p.at[0] + (emblem.rest - pose.turn) * 0.9 + (shadow ? 9 : 0)} ${p.at[1] + (shadow ? 22 : 0)}) rotate(${partAngle(p.key, pose)}) scale(${p.mirror ? -1 : 1} 1)`;
+
+const items = import.meta.glob<string>('../../../packages/shared/assets/items/*.webp', {
+  eager: true,
+  query: '?url',
+  import: 'default',
+});
+/** Ilustração 3D do serviço ou produto. */
+export const itemImage = (name: string, kind?: string) =>
+  items[`../../../packages/shared/assets/items/${itemArt(name, kind)}.webp`];
 
 /** Símbolo da Corte Fino: o rosto do emblema, para uso pequeno. */
 export const Mark = ({ className }: { className?: string }) => (

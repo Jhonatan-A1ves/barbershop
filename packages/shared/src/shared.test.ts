@@ -1,6 +1,8 @@
 import { describe, expect, it } from 'vitest';
 import {
   emblem,
+  itemArt,
+  pointsGain,
   emblemPose,
   frameOpacity,
   format,
@@ -70,6 +72,28 @@ describe('emblema 3D', () => {
       expect(p.turn).toBeGreaterThanOrEqual(0);
       expect(p.turn).toBeLessThanOrEqual(emblem.frames - 1);
     }
+  });
+});
+describe('comemoração dos pontos', () => {
+  const w = (available: number, total_earned: number) => ({ available, total_earned });
+  it('festeja só crédito novo, e a meta só na passagem', () => {
+    expect(pointsGain(80, w(80, 80), 100)).toBeNull();
+    expect(pointsGain(80, w(90, 90), 100)).toEqual({ points: 10, before: 80, after: 90, reached: false });
+    expect(pointsGain(90, w(110, 110), 100)?.reached).toBe(true);
+    expect(pointsGain(110, w(120, 120), 100)?.reached).toBe(false);
+    expect(pointsGain(200, w(100, 200), 100)).toBeNull(); // resgate cancelado devolve saldo, mas não é ganho
+    expect(pointsGain(NaN, w(10, 10), 100)).toBeNull();
+  });
+});
+describe('ilustração dos itens', () => {
+  it('escolhe pelo nome e cai no tipo', () => {
+    const names = ['Corte', 'Barba', 'Sobrancelha', 'Cerveja lata', 'Refrigerante lata', 'Refrigerante 2 L', 'Corte gratuito'];
+    expect(names.map((n) => itemArt(n))).toEqual(['cut', 'beard', 'brow', 'beer', 'soda', 'bottle', 'cut']);
+    expect([itemArt('Pomada', 'product'), itemArt('Hidratação', 'service'), itemArt('Surpresa')]).toEqual([
+      'product',
+      'cut',
+      'gift',
+    ]);
   });
 });
 describe('agenda', () => {

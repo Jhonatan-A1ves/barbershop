@@ -1,9 +1,10 @@
 import { format, type CustomerPlan, type Plan } from '@barbershop/shared';
-import { Beer, CircleCheck, CupSoda, Eye, Minus, Plus, Repeat, Scissors, ShoppingBag, Slice, SprayCan } from 'lucide-react';
+import { CircleCheck, Minus, Plus, ShoppingBag } from 'lucide-react';
 import { useMemo, useState } from 'react';
 import { Link, useSearchParams } from 'react-router';
 import { rpc, supabase, useAction, useRows, useRpc, type Row } from '~/lib/api';
 import { useAuth, useStaff } from '~/lib/auth';
+import { itemImage } from '~/Mark';
 import { CustomerPicker } from '~/lib/CustomerPicker';
 import { Button, cx, Dialog, Empty, IconButton, Input, PageHeader, SearchBox, Skeleton, Tabs, Toggle } from '~/ui';
 
@@ -22,26 +23,6 @@ type Line = {
   charge?: boolean;
 };
 type Sale = { id: string; number: number; status: string; total_cents: number; points_earned: number; points_bonus: number };
-
-/** Ícone decorativo pelo nome; sem correspondência, o do tipo. */
-function ItemIcon({ kind, name }: { kind: Kind; name: string }) {
-  const n = name.toLowerCase();
-  const Icon =
-    kind === 'plan'
-      ? Repeat
-      : kind === 'service'
-        ? /barba/.test(n)
-          ? Slice
-          : /sobrancelha/.test(n)
-            ? Eye
-            : Scissors
-        : /cerveja|chopp/.test(n)
-          ? Beer
-          : /refrigerante|água|suco|energético/.test(n)
-            ? CupSoda
-            : SprayCan;
-  return <Icon className="size-7" strokeWidth={1.7} aria-hidden />;
-}
 
 export function Pos() {
   const me = useStaff();
@@ -284,9 +265,7 @@ export function Pos() {
                     inCart ? 'ring-accent' : 'ring-transparent',
                   )}
                 >
-                  <span className="grid size-14 place-items-center rounded-lg bg-elevated text-accent">
-                    <ItemIcon kind={i.kind} name={i.name} />
-                  </span>
+                  <img src={itemImage(i.name, i.kind)} alt="" className="-mt-2 -ml-3 size-28" />
                   <span className="mt-4 block">
                     <b className="block text-[17px] leading-snug font-bold">{i.name}</b>
                     <span className="text-[13px] text-muted">

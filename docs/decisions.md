@@ -22,3 +22,5 @@
 20. **Emblema desenhado do zero**, em vez de copiar a arte de referência: ela parece ser de banco de imagens, sem exclusividade para a Corte Fino.
 21. **Painel abre no presente, não no relatório**: a página Hoje mostra quem é o próximo cliente, a régua do dia e o caixa; os números do período vêm abaixo.
 22. **Menu por assunto**: cada destino reúne telas do mesmo tema em abas. Tela nova entra em um grupo de `nav` (Shell.tsx), não como item solto.
+23. **Comemoração pelo acumulado visto no aparelho**: compara `total_earned` com o último valor guardado, então cada crédito é festejado uma vez e resgate cancelado não conta como ganho. No primeiro acesso só registra.
+24. **Ilustração pelo nome do item** (`packages/shared/src/items.ts`): cadastro novo já sai com desenho, sem campo extra. Foto cadastrada sempre vence.

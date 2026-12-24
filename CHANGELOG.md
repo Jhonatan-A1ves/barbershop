@@ -1,6 +1,9 @@
 # Mudanças
 
 ## Em andamento
+- Comemoração quando os pontos caem: o carimbo bate na cartela e, ao completar a meta, a tela festeja e oferece o resgate. O app se atualiza sozinho a cada 30 segundos.
+- Cartão de fidelidade em 3D na Carteira.
+- Ilustrações 3D próprias de serviços, bebidas e produtos, no app e em Nova venda.
 - Painel redesenhado: menu com 10 assuntos em vez de 21 itens (as telas viram abas), página Hoje com o próximo cliente e a régua do dia, fundo menta com cartões brancos, Nova venda com ícones e total em destaque.
 - Emblema próprio da Corte Fino em 3D na abertura, na Home, no login do painel e nos ícones: rosto em alto contraste, faixa com o nome, navalhas que abrem no pino e tesoura que corta, cada peça com seu movimento. Reage à inclinação do celular, ao dedo e ao mouse.
 - Home sem chamada de reserva no topo: o nome da barbearia é o destaque, e o próximo horário aparece logo abaixo dos pontos.

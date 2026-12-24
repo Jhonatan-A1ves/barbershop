@@ -37,7 +37,7 @@ export default function RewardDetail() {
       footer={<Button title={label} disabled={!reward.available || missing > 0} onPress={() => setRequestKey(randomUUID())} />}
     >
       <View style={{ borderRadius: radius.xl, overflow: 'hidden' }}>
-        <RewardArt reward={reward} height={220} iconSize={72} />
+        <RewardArt reward={reward} height={220} />
       </View>
       <View style={{ gap: space.sm }}>
         <Badge label={rewardCategories[reward.category]} />

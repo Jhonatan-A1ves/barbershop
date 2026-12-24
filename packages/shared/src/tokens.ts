@@ -54,6 +54,10 @@ export const shop = {
   mintDeep: '#B4D2C6',
   grout: '#FFFFFF',
   wine: '#7B1626',
+  wineLight: '#931D30',
+  wineDeep: '#4A0B16',
+  rose: '#F3D9DD',
+  brass: '#E9C46A',
   ink: '#1A1113',
   white: '#FFFFFF',
 } as const;

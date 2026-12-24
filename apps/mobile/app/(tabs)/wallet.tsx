@@ -6,7 +6,8 @@ import { useState } from 'react';
 import { View } from 'react-native';
 import { useHome, useTransactions } from '~/lib/queries';
 import { Button, EmptyState, ErrorState, Screen, SectionTitle, Skeleton, Text, useTheme } from '~/ui';
-import { PointsBand, TransactionRow } from '~/ui/loyalty';
+import { LoyaltyCard } from '~/ui/card';
+import { TransactionRow } from '~/ui/loyalty';
 
 export default function Wallet() {
   const client = useQueryClient();
@@ -39,7 +40,7 @@ export default function Wallet() {
   if (w.debt > 0) facts.push(['A compensar', w.debt]);
   return (
     <Screen title="Carteira" tabs refresh={() => client.invalidateQueries()}>
-      <PointsBand home={home.data} card />
+      <LoyaltyCard home={home.data} />
       <View style={{ flexDirection: 'row', flexWrap: 'wrap', rowGap: space.md }}>
         {facts.map(([label, value]) => (
           <View key={label} style={{ width: '33.3%' }}>

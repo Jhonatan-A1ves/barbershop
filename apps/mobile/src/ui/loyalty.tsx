@@ -9,19 +9,7 @@ import {
   type Reward,
 } from '@barbershop/shared';
 import { Image } from 'expo-image';
-import {
-  ArrowDownLeft,
-  ArrowUpRight,
-  Beer,
-  Check,
-  CupSoda,
-  Gift,
-  Lock,
-  LockOpen,
-  Scissors,
-  SprayCan,
-  type LucideIcon,
-} from 'lucide-react-native';
+import { ArrowDownLeft, ArrowUpRight, Check, Lock, LockOpen } from 'lucide-react-native';
 import { useEffect, useState } from 'react';
 import { Pressable, View } from 'react-native';
 import Animated, {
@@ -34,6 +22,7 @@ import Animated, {
 } from 'react-native-reanimated';
 import { supabaseUrl } from '~/lib/supabase';
 import { Row, Text, useTheme, useWide } from '.';
+import { ItemPicture } from './art';
 
 function Stamp({ fill, index, size }: { fill: number; index: number; size: number }) {
   const reduced = useReducedMotion();
@@ -86,16 +75,16 @@ export function StampCard({ available, cost, size = 30 }: { available: number; c
 }
 
 /** Conta de forma curta até o novo saldo; com movimento reduzido, mostra o valor final. */
-export function useCountUp(target: number) {
+export function useCountUp(target: number, start = 0) {
   const reduced = useReducedMotion();
-  const [value, setValue] = useState(target);
-  const [from, setFrom] = useState(0);
+  const [value, setValue] = useState(start || target);
+  const [from, setFrom] = useState(start);
   useEffect(() => {
     if (reduced) return;
-    const start = Date.now();
+    const began = Date.now();
     let frame = 0;
     const step = () => {
-      const t = Math.min(1, (Date.now() - start) / 700);
+      const t = Math.min(1, (Date.now() - began) / 700);
       setValue(Math.round(from + (target - from) * (1 - (1 - t) ** 3)));
       if (t < 1) frame = requestAnimationFrame(step);
       else setFrom(target);
@@ -106,19 +95,19 @@ export function useCountUp(target: number) {
   return reduced ? target : value;
 }
 
-/** Faixa vinho com o saldo e a cartela. Na Home ocupa a largura toda; na Carteira vira um cartão. */
-export function PointsBand({ home, card }: { home: MyHome; card?: boolean }) {
+/** Faixa vinho com o saldo e a cartela. Ocupa a largura toda da Home; na Carteira quem aparece é o cartão (card.tsx). */
+export function PointsBand({ home }: { home: MyHome }) {
   const { wallet, goal } = home;
   const shown = useCountUp(wallet.available);
   const progress = goal ? goalProgress(wallet.available, goal.points_cost) : null;
   return (
-    <View style={{ backgroundColor: shop.wine, borderRadius: card ? radius.lg : 0, padding: 20, gap: 14 }}>
+    <View style={{ backgroundColor: shop.wine, padding: 20, gap: 14 }}>
       <View
         accessible
         accessibilityLabel={`Você tem ${format.points(wallet.available)}`}
         style={{ flexDirection: 'row', alignItems: 'baseline', justifyContent: 'space-between', gap: 12 }}
       >
-        <Text variant="hero" style={{ color: shop.white, fontSize: card ? 48 : 32, lineHeight: card ? 52 : 36 }}>
+        <Text variant="hero" style={{ color: shop.white, fontSize: 32, lineHeight: 36 }}>
           {format.integer(shown)} {wallet.available === 1 ? 'ponto' : 'pontos'}
         </Text>
         {wallet.reserved > 0 ? (
@@ -141,18 +130,9 @@ export function PointsBand({ home, card }: { home: MyHome; card?: boolean }) {
   );
 }
 
-const rewardIcons: Record<string, LucideIcon> = {
-  service: Scissors,
-  drink: CupSoda,
-  alcohol: Beer,
-  product: SprayCan,
-  promo: Gift,
-};
-
-/** Sem foto cadastrada, mostra uma ilustração por categoria, nunca uma imagem que pareça foto real. */
-export function RewardArt({ reward, height, iconSize = 34 }: { reward: Reward; height: number; iconSize?: number }) {
+/** Sem foto cadastrada, mostra a ilustração do item, nunca uma imagem que pareça foto real. */
+export function RewardArt({ reward, height }: { reward: Reward; height: number }) {
   const { colors } = useTheme();
-  const Icon = rewardIcons[reward.age_restricted ? 'alcohol' : reward.category] ?? Gift;
   if (reward.image_path)
     return (
       <Image
@@ -172,7 +152,7 @@ export function RewardArt({ reward, height, iconSize = 34 }: { reward: Reward; h
         justifyContent: 'center',
       }}
     >
-      <Icon size={iconSize} color={reward.is_goal ? colors.accent : colors.muted} strokeWidth={1.4} />
+      <ItemPicture name={reward.name} kind={reward.age_restricted ? 'alcohol' : reward.category} size={height * 1.02} />
     </View>
   );
 }
@@ -212,7 +192,7 @@ export function RewardCard({
         opacity: pressed ? 0.8 : 1,
       })}
     >
-      <RewardArt reward={reward} height={92} />
+      <RewardArt reward={reward} height={124} />
       <View style={{ padding: 14, gap: 3 }}>
         <Text weight={700} numberOfLines={1}>
           {reward.name}

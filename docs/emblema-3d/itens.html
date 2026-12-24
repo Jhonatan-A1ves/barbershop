@@ -1,0 +1,120 @@
+<!doctype html><body style="margin:0;background:transparent"><canvas id=c></canvas>
+<script type="importmap">{"imports":{"three":"./node_modules/three/build/three.module.js"}}</script>
+<script type=module>
+import * as T from 'three';
+import {TTFLoader} from './node_modules/three/examples/jsm/loaders/TTFLoader.js';
+import {Font} from './node_modules/three/examples/jsm/loaders/FontLoader.js';
+const c=document.getElementById('c');
+const W=900,H=900,UH=330;
+const r=new T.WebGLRenderer({canvas:c,alpha:true,antialias:true,preserveDrawingBuffer:true});r.setSize(W,H);r.setClearColor(0,0);
+r.toneMapping=T.ACESFilmicToneMapping;r.shadowMap.enabled=true;r.shadowMap.type=T.VSMShadowMap;
+const s=new T.Scene();
+// estúdio: painéis de luz que o aço reflete
+const ec=document.createElement('canvas');ec.width=1024;ec.height=512;const x2=ec.getContext('2d');
+const X=az=>(.75+az/360)*1024,Y=el=>(.5-el/180)*512; // azimute 0 = frente
+const bg=x2.createLinearGradient(0,0,0,512);[[90,'#ffffff'],[50,'#f4f7f6'],[26,'#dfe6e4'],[13,'#f7faf9'],[5,'#a3adb1'],[-3,'#5f6a70'],[-14,'#3f494e'],[-32,'#8fa39b'],[-60,'#c9ddd4'],[-90,'#dfece6']].forEach(([el,col])=>bg.addColorStop(.5-el/180,col));x2.fillStyle=bg;x2.fillRect(0,0,1024,512);
+const soft=(az,el,w,h,col,a)=>{x2.save();x2.translate(X(az)%1024,Y(el));x2.scale(w,h);const q=x2.createRadialGradient(0,0,0,0,0,1);q.addColorStop(0,`rgba(${col},${a})`);q.addColorStop(.55,`rgba(${col},${a*.7})`);q.addColorStop(1,`rgba(${col},0)`);x2.fillStyle=q;x2.fillRect(-1,-1,2,2);x2.restore()};
+soft(-26,8,44,170,'255,255,255',.95);soft(20,4,30,150,'255,255,255',.8);soft(62,0,60,190,'255,255,255',.9);soft(-72,0,60,190,'255,255,255',.9);soft(-2,-4,22,120,'40,50,54',.45);soft(42,-6,18,130,'40,50,54',.5);soft(-50,-6,18,130,'40,50,54',.5);
+const et=new T.CanvasTexture(ec);et.mapping=T.EquirectangularReflectionMapping;et.colorSpace=T.SRGBColorSpace;
+s.environment=new T.PMREMGenerator(r).fromEquirectangular(et).texture;s.environmentIntensity=1.25;
+const path=d=>{const sh=new T.Shape();const t=d.match(/[MLCZ]|-?\d+\.?\d*/g);let i=0;while(i<t.length){const k=t[i++];if(k=='Z')continue;const n={M:2,L:2,C:6}[k];const v=t.slice(i,i+n).map(Number).map((a,j)=>j%2?-a:a);i+=n;k=='M'?sh.moveTo(...v):k=='L'?sh.lineTo(...v):sh.bezierCurveTo(...v)}return sh};
+const blade='M-366 34 L-94 34 C-78 34 -72 24 -56 20 L-8 14 C6 12 14 24 4 34 L-60 48 C-76 52 -78 100 -96 104 L-350 104 C-372 104 -388 86 -388 62 C-388 44 -382 34 -366 34 Z';
+const handle='M-18 6 C20 40 34 130 6 262 C2 284 -30 284 -34 262 C-18 150 -30 70 -52 26 C-50 8 -34 -2 -18 6 Z';
+const makeRazor=()=>{const g=new T.Group();const steel=new T.MeshPhysicalMaterial({color:0xe6eaee,metalness:1,roughness:.2,side:2});
+{ // lâmina: lombo grosso, lateral côncava, fio
+ const P=path(blade).getPoints(60);const span=x=>{let lo=1e9,hi=-1e9;for(let i=0;i<P.length;i++){const a=P[i],b=P[(i+1)%P.length];if((a.x-x)*(b.x-x)<=0&&a.x!=b.x){const y=a.y+(b.y-a.y)*(x-a.x)/(b.x-a.x);lo=Math.min(lo,y);hi=Math.max(hi,y)}}return[hi,lo]};
+ const xs=[],x0=-387.9,x1=7.5;for(let i=0;i<=520;i++)xs.push(x0+(x1-x0)*i/520);for(let i=1;i<14;i++)xs.push(x0+i*i*.06+.01,x1-i*i*.03-.01);xs.sort((a,b)=>a-b);
+ const pos=[],idx=[];const sm=(a,b,x)=>{x=Math.min(1,Math.max(0,(x-a)/(b-a)));return x*x*(3-2*x)};
+ const V=[0,.012,.03,.055];for(let j=0;j<=38;j++)V.push(.09+.88*j/38);V.push(.985,1);const M=V.length-1;
+ const half=(v,x,y)=>{const k=sm(-104,-70,x),w=Math.min(1,Math.max(0,(-34-y)/70));const hollow=6.4*(.05+.95*Math.pow(1-w,2.2))*Math.sqrt(1-(1-Math.min(v/.09,1))**2);
+  const flat=5.2*Math.sqrt(Math.max(0,1-Math.pow(Math.abs(2*v-1),5)));return v==1?0:hollow*(1-k)+flat*k};
+ for(const side of[1,-1])for(const x of xs){const[t,b]=span(x);for(let j=0;j<=M;j++){const v=V[j],y=t+(b-t)*v;pos.push(x,y,side*half(v,x,y))}}
+ const N=xs.length*(M+1);for(let q=0;q<2;q++)for(let i=0;i<xs.length-1;i++)for(let j=0;j<M;j++){const a=q*N+i*(M+1)+j,b=a+1,d=a+M+1,f=d+1;q?idx.push(a,d,b,b,d,f):idx.push(a,b,d,b,f,d)}
+ const G=new T.BufferGeometry();G.setAttribute('position',new T.Float32BufferAttribute(pos,3));G.setIndex(idx);G.computeVertexNormals();const m=new T.Mesh(G,steel);m.castShadow=true;g.add(m)}
+{ // duas talas do cabo
+ const mat=new T.MeshPhysicalMaterial({color:0x6a0c1b,roughness:.38,clearcoat:.55,clearcoatRoughness:.1,envMapIntensity:.42});
+ for(const z of[11,-14]){const G=new T.ExtrudeGeometry(path(handle),{depth:3,bevelEnabled:true,bevelThickness:6,bevelSize:13,bevelOffset:-13,bevelSegments:18,curveSegments:60});const m=new T.Mesh(G,mat);m.position.z=z;m.castShadow=true;m.receiveShadow=true;g.add(m)}
+ const brass=new T.MeshPhysicalMaterial({color:0xe9b84e,metalness:1,roughness:.2}),dark=new T.MeshStandardMaterial({color:0x3a0a12,roughness:.6});
+ for(const[x,y,R]of[[-24,27,8],[-14,252,6]])for(const z of[19.6,-19.6]){const p=new T.Mesh(new T.SphereGeometry(R,40,20),brass);p.scale.z=.45;p.position.set(x,-y,z);p.castShadow=true;const w=new T.Mesh(new T.CylinderGeometry(R+2.2,R+2.2,1.6,40),brass);w.rotation.x=Math.PI/2;w.position.set(x,-y,z);g.add(p,w)}
+ const sp=new T.Mesh(new T.BoxGeometry(16,16,14),dark);sp.position.set(-14,-252,0);g.add(sp)}
+g.children.forEach(m=>m.position.sub(new T.Vector3(-24,-27,0)));return g};
+
+const font=new Font(await new TTFLoader().loadAsync('font.ttf'));
+const P=(o)=>new T.MeshPhysicalMaterial(o);
+const wine=P({color:0x6a0c1b,roughness:.34,clearcoat:.6,clearcoatRoughness:.1,envMapIntensity:.45});
+const wineD=P({color:0x3c0610,roughness:.5,envMapIntensity:.4});
+const ink=P({color:0x120b0d,roughness:.34,clearcoat:.7,clearcoatRoughness:.12,envMapIntensity:.5});
+const ivory=P({color:0xfffaf0,roughness:.55,clearcoat:.25,envMapIntensity:.55});
+const brass=P({color:0xe3b04a,metalness:1,roughness:.24});
+const g=new T.Group();
+const add=(geo,mat,z,to=g)=>{const m=new T.Mesh(geo,mat);m.position.z=z;m.castShadow=m.receiveShadow=true;to.add(m);return m};
+const ext=(sh,d,b=1.6,seg=5)=>new T.ExtrudeGeometry(sh,{depth:d,bevelEnabled:b>0,bevelThickness:b,bevelSize:b,bevelOffset:-b,bevelSegments:seg,curveSegments:40});
+const mir=d=>d.replace(/(-?\d+\.?\d*)( )(-?\d+\.?\d*)/g,(_,x,s2,y)=>`${-x} ${y}`);
+const ringShape=(R,r2)=>{const h=new T.Shape();h.absarc(0,0,R,0,7,false);const k=new T.Path();k.absarc(0,0,r2,0,7,true);h.holes.push(k);return h};
+const E3=(sh,d,b)=>new T.ExtrudeGeometry(sh,{depth:d,bevelEnabled:true,bevelThickness:b,bevelSize:b,bevelOffset:0,bevelSegments:6,curveSegments:60});
+const disc=R=>{const h=new T.Shape();h.absarc(0,0,R,0,Math.PI*2,false);return h};
+const ribbon=new T.Group(),head=new T.Group();g.add(ribbon,head);
+const D=await (await fetch('rosto.json')).json();
+{const add2=(d,m,z,dep,b)=>add(ext(path(d),dep,b,5),m,z,head);
+ add(E3(path(D.skin),4,2),ivory,0,head);
+ D.ink.forEach((d,i)=>{const big=d.length>420||i<3;add2(d,ink,4,big?7:4,big?2.2:.9)});
+ const n=D.ink.length;add2(D.ink[n-1],ink,8,7,2.4);add2(D.lip,wine,9,3,.8);
+ D.cut.forEach((d,i)=>add2(d,ivory,i>D.cut.length-3?17.2:13,1.2,.35))}
+// faixa com o nome
+{const rb=ribbon;rb.position.set(0,0,0);
+ const arc=x=>-x*x*.00042;const strip=(x0,x1,h)=>{const h2=new T.Shape();const n=60;for(let i=0;i<=n;i++){const x=x0+(x1-x0)*i/n;i?h2.lineTo(x,arc(x)+h):h2.moveTo(x,arc(x)+h)}for(let i=n;i>=0;i--){const x=x0+(x1-x0)*i/n;h2.lineTo(x,arc(x)-h)}h2.closePath();return h2};
+ for(const s2 of[-1,1]){const h2=new T.Shape();const p=(x,y,k)=>h2[k?'moveTo':'lineTo'](s2*x,y);p(158,18,1);p(232,8);p(214,-24);p(232,-62);p(158,-52);const m=add(ext(h2,4,1.5),wine,-14,rb);
+  const t=new T.Shape();t.moveTo(s2*158,arc(188)-34);t.lineTo(s2*188,arc(188)-34);t.lineTo(s2*158,-54);add(ext(t,3,.5),wineD,-9,rb)}
+ add(ext(strip(-190,190,39),6,2),brass,-3,rb);add(ext(strip(-185,185,34.5),6,2),wine,0,rb);
+ const t='CORTE FINO',size=43;const adv=[...t].map(c=>c==' '?17:font.data.glyphs[c].ha*size/font.data.resolution+1.2);const tot=adv.reduce((a,b)=>a+b);const k=Math.min(1,350/tot);let u=-tot*k/2;
+ [...t].forEach((c,i)=>{const w=adv[i]*k;if(c!=' '){const G=ext(font.generateShapes(c,size*k),5,1.3,5);G.translate(-w/2,-size*k*.345,0);const m=add(G,ivory,8.5,rb);const x=u+w/2;m.position.x=x;m.position.y=arc(x);m.rotation.z=Math.atan(-2*x*.00042)}u+=w})}
+
+const tools=new T.Group();g.add(tools);
+const rz=makeRazor();const blade3=rz.children[0],hand=new T.Group();[...rz.children].slice(1).forEach(c=>hand.add(c));
+const RZ0=new T.Group(),RZ1=new T.Group();RZ0.add(blade3);RZ1.add(hand);
+for(const q of[RZ0,RZ1]){q.scale.setScalar(.8);tools.add(q)}
+// meia tesoura: lâmina, haste e argola
+const sc=new T.Group();tools.add(sc);
+{const st=P({color:0xe2e7eb,metalness:1,roughness:.2});
+ const sh=path('M-9 10 C-12 -30 -10 -110 5 -226 C8 -232 11 -228 11 -222 C13 -140 13 -50 11 6 C12 40 16 80 24 126 L12 130 C2 96 -6 50 -9 10 Z');add(ext(sh,3,2.4,8),st,0,sc);
+ const fuller=path('M-2 -20 C-3 -70 0 -130 6 -190 C7 -130 6 -70 4 -20 Z');add(ext(fuller,.6,.4,3),P({color:0xaab3ba,metalness:1,roughness:.35}),5.2,sc);
+ const c2=new T.EllipseCurve(0,0,24,32);const ring=new T.CatmullRomCurve3(c2.getPoints(60).slice(0,60).map(p=>new T.Vector3(p.x,p.y,0)),true);const m=add(new T.TubeGeometry(ring,120,6,20,true),brass,3,sc);m.position.x=31;m.position.y=-158;m.rotation.z=.1;
+ const kn=add(new T.CylinderGeometry(11,11,5,48),brass,0,sc);kn.rotation.x=Math.PI/2;kn.position.set(0,0,7);const sl=add(new T.BoxGeometry(14,2.4,1.5),P({color:0x5a3c10,roughness:.5}),10,sc);sl.rotation.z=.6;sl.name='knob';}
+
+const lathe=(pts,mat,seg=96)=>{const m=new T.Mesh(new T.LatheGeometry(pts.map(([x,y])=>new T.Vector2(x,y)),seg),mat);m.castShadow=m.receiveShadow=true;return m};
+const amber=P({color:0xd9942a,metalness:.55,roughness:.3,clearcoat:.8}),mintM=P({color:0x8fc4b2,metalness:.35,roughness:.32,clearcoat:.8}),alu=P({color:0xdfe4e8,metalness:1,roughness:.24,side:2}),cola=P({color:0x2a0d0a,roughness:.12,clearcoat:1,envMapIntensity:.9}),bristle=P({color:0xefe3cc,roughness:.9,envMapIntensity:.5});
+const A={};const it=n=>{const q=new T.Group();g.add(q);A[n]=q;return q};
+{const q=it('cut');for(const m2 of[1,-1]){const h=sc.clone();const o=new T.Group();o.add(h);h.scale.set(m2,1,1);h.rotation.z=m2*12*Math.PI/180;h.position.z=m2>0?6:0;q.add(o)}
+ // pente
+ const c=new T.Shape();c.moveTo(-120,22);c.lineTo(120,22);c.lineTo(120,-26);for(let x=120;x>-118;x-=9.2){c.lineTo(x-4.6,-26);c.lineTo(x-4.6,2);c.lineTo(x-9.2,2);c.lineTo(x-9.2,-26)}c.lineTo(-120,-26);c.closePath();
+ const m=add(ext(c,5,1.2,3),ink,-26,q);m.rotation.z=.62;m.position.set(-8,-40,-26);m.scale.set(1.25,1.25,1);q.scale.setScalar(.66);q.rotation.z=-.42;q.position.set(-14,-10,0)}
+{const q=it('beard');const r2=makeRazor();r2.scale.setScalar(.6);r2.rotation.z=-.42;r2.position.set(96,20,0);q.add(r2);
+ const b=new T.Group();b.add(lathe([[0,-80],[26,-80],[31,-74],[31,-66],[20,-52],[17,-30],[24,-14],[27,-4],[27,4],[0,4]],wine));b.add(lathe([[27,2],[30,4],[30,14],[27,16],[0,16]],brass));
+ const bp=[[22,15],[27,36],[35,64],[38,84],[34,98],[20,108],[0,111]];b.add(lathe(bp,bristle));for(let k=0;k<60;k++){const a=k/60*6.283;const c2=new T.CatmullRomCurve3(bp.slice(0,6).map(([x,y])=>new T.Vector3(Math.cos(a)*(x+.4),y,Math.sin(a)*(x+.4))));const m=new T.Mesh(new T.TubeGeometry(c2,16,.7,5),P({color:0xb9a988,roughness:1}));b.add(m)}
+ b.scale.setScalar(.95);b.position.set(-44,-62,34);b.rotation.z=.2;b.rotation.x=.22;q.add(b);q.position.y=10}
+{const q=it('brow');add(E3(disc(112),6,4),ivory,-6,q);add(new T.TorusGeometry(114,7,24,120),brass,0,q);const e=new T.Group();q.add(e);e.scale.setScalar(3.3);e.position.set(-100,-52,0);
+ const f2=(d,z,dep,b2,m=ink)=>{const o=add(ext(path(d),dep,b2,5),m,z,e);return o};
+ f2('M53 -23 C45 -35 28 -34 8 -19 L11 -11 C27 -21 40 -24 53 -23 Z',1.2,3,.9);
+ f2('M47 -6 C40 -14 25 -14 13 -3 C17 -4 20 -5 23 -5.2 C23 0 26.5 2.6 30.5 2.2 C34 1.8 36.5 -1 36 -5.6 C40 -5.8 43 -5.8 47 -6 Z',1.2,2,.5);f2('M41 .5 C35 7 23 7 16 1 C23 4 34 4 41 .5 Z',1.2,1.6,.4)}
+const can=(n,body,band)=>{const q=it(n);const c=new T.Group();q.add(c);c.add(lathe([[0,-96],[36,-96],[41,-92],[52,-80],[52,72],[44,90],[42,94]],body));c.add(lathe([[42,92],[45,95],[45,99],[42,100],[39,95],[0,94]],alu));c.add(lathe([[0,-97],[36,-97],[40,-94],[36,-92]],alu));c.add(lathe([[52.6,-34],[52.6,26]],band));for(const y of[-36,28]){c.add(lathe([[52,y-2],[53.4,y-1.4],[53.4,y+1.4],[52,y+2]],brass))}
+ const tab=new T.Mesh(new T.TorusGeometry(9,2.6,12,40),alu);tab.rotation.x=1.5;tab.scale.y=1.4;tab.position.set(0,97,8);c.add(tab);
+ c.rotation.x=.3;c.rotation.z=-.1;q.scale.setScalar(1.12);return c};
+can('beer',amber,wine);can('soda',mintM,ink);
+{const q=it('bottle');const c=new T.Group();q.add(c);c.add(lathe([[0,-120],[30,-120],[42,-114],[46,-100],[44,-84],[47,-70],[47,34],[44,54],[32,78],[18,98],[14,108],[14,122]],cola));c.add(lathe([[47.8,-58],[48.4,-56],[48.4,22],[47.8,24]],mintM));c.add(lathe([[48.8,-26],[48.8,-8]],ink));c.add(lathe([[0,136],[16,136],[17,133],[17,117],[15,115]],wine));c.rotation.x=.14;c.rotation.z=-.1;q.scale.setScalar(1.02);q.position.y=-8}
+{const q=it('product');const c=new T.Group();q.add(c);c.add(lathe([[0,-40],[78,-40],[84,-34],[84,6]],alu));c.add(lathe([[86,4],[87,6],[87,38],[82,44],[0,44]],wine));c.add(lathe([[60,44.6],[62,46],[64,44.6]],brass));c.add(lathe([[87.4,17],[87.4,25]],brass));c.rotation.x=.62;c.rotation.z=-.12;q.scale.setScalar(1.18)}
+{const q=it('gift');const c=new T.Group();q.add(c);const bx=(w,h,d,m,x,y,z)=>{const o=new T.Mesh(new T.BoxGeometry(w,h,d),m);o.position.set(x,y,z);o.castShadow=o.receiveShadow=true;c.add(o)};bx(130,96,130,wine,0,-34,0);bx(142,30,142,wine,0,28,0);bx(24,97,131.5,brass,0,-34,0);bx(131.5,97,24,brass,0,-34,0);bx(24,31,143.5,brass,0,28,0);bx(143.5,31,24,brass,0,28,0);
+ for(const s2 of[-1,1]){const t=new T.Mesh(new T.TorusGeometry(24,7,18,60),brass);t.scale.set(1.25,.8,1);t.position.set(s2*28,58,0);t.rotation.z=s2*.4;t.castShadow=true;c.add(t)}const kn=new T.Mesh(new T.SphereGeometry(11,24,16),brass);kn.position.y=48;c.add(kn);c.rotation.y=.6;c.rotation.x=.42;q.position.y=-8}
+const piv=new T.Group();piv.add(g);s.add(piv);
+const cam=new T.PerspectiveCamera(16,W/H,10,6000);cam.position.z=UH/2/Math.tan(8*Math.PI/180);
+const key=new T.DirectionalLight(0xffffff,1.6);key.position.set(-260,520,900);key.castShadow=true;Object.assign(key.shadow.camera,{left:-340,right:340,top:340,bottom:-340,near:10,far:2200});key.shadow.mapSize.set(2048,2048);key.shadow.radius=4;key.shadow.blurSamples=25;key.shadow.bias=-.001;s.add(key);
+const wall=new T.Mesh(new T.PlaneGeometry(900,700),new T.ShadowMaterial({color:0x14231d,opacity:.5}));wall.position.z=-78;wall.receiveShadow=true;s.add(wall);
+const mats=new Set();g.traverse(o=>o.material&&mats.add(o.material));
+window.frame=(yaw,pitch,sh)=>{wall.visible=!!sh;mats.forEach(m=>{m.colorWrite=!sh;m.depthWrite=!sh});piv.rotation.set(pitch*Math.PI/180,yaw*Math.PI/180,0);r.render(s,cam)};frame(0,0);
+const all=[ribbon,head,RZ0,RZ1,sc];
+window.show=(names,o={})=>{const M={ribbon,head,blade:RZ0,handle:RZ1,scissor:sc};all.forEach(x=>x.visible=false);names.forEach(n=>M[n].visible=true);
+ head.scale.setScalar(1.02);head.position.set(0,36,0);ribbon.position.set(0,-118,22);tools.position.set(o.x||0,o.y||0,0)};
+window.turn=(yaw,sh)=>{show(['ribbon','head']);head.rotation.set((3-Math.abs(yaw)*.12)*Math.PI/180,yaw*Math.PI/180,0);ribbon.rotation.set(0,yaw*.45*Math.PI/180,0);frame(0,0,sh)};
+window.icon=()=>{show(['head']);head.position.set(0,0,0);head.rotation.set(.03,-.14,0);frame(0,0,0)};
+window.item=(n,sh)=>{show([]);tools.visible=false;Object.entries(A).forEach(([k,v])=>v.visible=k===n);frame(0,0,sh)};
+window.ready=1;
+</script>

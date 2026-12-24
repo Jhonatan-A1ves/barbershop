@@ -28,7 +28,8 @@ export type Visit = {
   sale_items: { name: string; quantity: number }[];
 };
 
-export const useHome = () => useQuery({ queryKey: ['home'], queryFn: () => rpc<MyHome>('my_home') });
+/** Atualiza sozinha com o app aberto: os pontos aparecem segundos depois do pagamento no balcão. */
+export const useHome = () => useQuery({ queryKey: ['home'], queryFn: () => rpc<MyHome>('my_home'), refetchInterval: 30_000 });
 export const useBookingOptions = () => useQuery({ queryKey: ['booking'], queryFn: () => rpc<BookingOptions>('booking_options') });
 export const useAppointments = () =>
   useQuery({ queryKey: ['appointments'], queryFn: () => rpc<MyAppointment[]>('my_appointments') });

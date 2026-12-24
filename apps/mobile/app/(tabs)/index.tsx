@@ -7,6 +7,7 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { useBookingOptions, useHome, useRewards } from '~/lib/queries';
 import { supabase } from '~/lib/supabase';
 import { Button, ErrorState, Screen, SectionTitle, Skeleton, Text, useTheme, useWide } from '~/ui';
+import { ItemPicture } from '~/ui/art';
 import { PointsBand, RewardCard } from '~/ui/loyalty';
 import { ReviewCard } from '~/ui/review';
 import { ShopScene } from '~/ui/shop';
@@ -213,12 +214,13 @@ function ServiceLine({ service: s, last, onPress }: { service: BookingService; l
         flexDirection: 'row',
         alignItems: 'center',
         gap: space.sm,
-        minHeight: 68,
+        minHeight: 88,
         borderBottomWidth: last ? 0 : 1,
         borderBottomColor: colors.border,
         opacity: pressed ? 0.7 : 1,
       })}
     >
+      <ItemPicture name={s.name} kind="service" size={76} />
       <View style={{ flex: 1 }}>
         <Text weight={700} style={{ fontSize: 17 }}>
           {s.name}

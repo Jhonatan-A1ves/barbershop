@@ -9,21 +9,16 @@ import {
   type EmblemPart,
   type EmblemPose,
 } from '@barbershop/shared';
-import { useIsFocused } from 'expo-router';
-import { useEffect, useMemo } from 'react';
-import { PanResponder, Platform, View, type ImageSourcePropType } from 'react-native';
+import { useEffect } from 'react';
+import { View, type ImageSourcePropType } from 'react-native';
 import Animated, {
-  SensorType,
-  useAnimatedReaction,
-  useAnimatedSensor,
   useAnimatedStyle,
   useDerivedValue,
   useFrameCallback,
-  useReducedMotion,
   useSharedValue,
-  withSpring,
   type SharedValue,
 } from 'react-native-reanimated';
+import { useTilt } from './tilt';
 
 const frames: ImageSourcePropType[] = [
   require('@barbershop/shared/assets/emblem/00.webp'),
@@ -98,29 +93,13 @@ function Part({ part, shadow, pose, k }: { part: EmblemPart; shadow?: boolean; p
   );
 }
 
-/** Lê a gravidade: inclinar o aparelho para os lados gira o emblema. Só existe montado com a tela em uso. */
-function Tilt({ tilt }: { tilt: SharedValue<number> }) {
-  const { sensor } = useAnimatedSensor(SensorType.GRAVITY, { interval: 32 });
-  useAnimatedReaction(
-    () => sensor.value.x,
-    (x) => {
-      // Amortecido para não tremer com a mão.
-      tilt.set((now) => now + (Math.max(-1, Math.min(1, x / 5)) * 7 - now) * 0.16);
-    },
-  );
-  return null;
-}
-
 /**
  * Emblema 3D da barbearia. Cada peça se move no seu ritmo (ver `emblemPose`); inclinar o celular ou arrastar o dedo
  * vira a cabeça, fecha uma navalha e abre a tesoura. Parado com movimento reduzido e fora da tela.
  */
 export function Emblem3D({ left, top, width }: { left: number; top: number; width: number }) {
-  const reduced = useReducedMotion();
-  const focused = useIsFocused();
+  const { push, reduced, focused, handlers, sensor } = useTilt({ strength: 7, limit: 9, step: 14 });
   const clock = useSharedValue(0);
-  const tilt = useSharedValue(0);
-  const drag = useSharedValue(0);
   const k = width / emblem.width;
   const loop = useFrameCallback((f) => {
     clock.set((now) => now + Math.min(64, f.timeSincePreviousFrame ?? 0));
@@ -132,40 +111,23 @@ export function Emblem3D({ left, top, width }: { left: number; top: number; widt
   const pose = useDerivedValue<EmblemPose>(() => {
     if (reduced) return restPose;
     const p = emblemPose(clock.value);
-    const push = tilt.value + drag.value;
+    const by = push.value;
     return {
-      turn: p.turn + push,
-      left: p.left + Math.max(0, -push) * 4,
-      right: p.right + Math.max(0, push) * 4,
-      snip: p.snip + Math.min(9, Math.abs(push)),
+      turn: p.turn + by,
+      left: p.left + Math.max(0, -by) * 4,
+      right: p.right + Math.max(0, by) * 4,
+      snip: p.snip + Math.min(9, Math.abs(by)),
     };
   });
-  const pan = useMemo(
-    () =>
-      PanResponder.create({
-        // Só o arrasto horizontal é do emblema; o vertical continua rolando a tela.
-        onMoveShouldSetPanResponder: (_, g) => Math.abs(g.dx) > 6 && Math.abs(g.dx) > Math.abs(g.dy) * 1.3,
-        onPanResponderMove: (_, g) => {
-          drag.set(Math.max(-9, Math.min(9, g.dx / 14)));
-        },
-        onPanResponderRelease: () => {
-          drag.set(withSpring(0, { damping: 9, stiffness: 70 }));
-        },
-        onPanResponderTerminate: () => {
-          drag.set(withSpring(0, { damping: 9, stiffness: 70 }));
-        },
-      }),
-    [drag],
-  );
   return (
     <View
       accessible
       accessibilityRole="image"
       accessibilityLabel="Barbearia Corte Fino"
-      {...(reduced ? {} : pan.panHandlers)}
+      {...handlers}
       style={{ position: 'absolute', left, top, width, height: emblem.height * k }}
     >
-      {Platform.OS !== 'web' && !reduced && focused ? <Tilt tilt={tilt} /> : null}
+      {sensor}
       {emblemParts.map((p) => (
         <Part key={`${p.key}-sombra`} part={p} shadow pose={pose} k={k} />
       ))}

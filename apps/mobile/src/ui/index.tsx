@@ -58,6 +58,7 @@ export function Text({
   center?: boolean;
   children: ReactNode;
   numberOfLines?: number;
+  selectable?: boolean;
   accessibilityRole?: 'header' | 'alert';
   accessibilityLiveRegion?: 'polite';
   onPress?: () => void;

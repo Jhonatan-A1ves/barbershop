@@ -9,6 +9,7 @@ import { useAction, useBookingOptions, useSlots } from '~/lib/queries';
 import { allowReminders } from '~/lib/reminders';
 import { rpc } from '~/lib/supabase';
 import { Button, EmptyState, ErrorState, haptic, Screen, SectionTitle, Skeleton, Text, useTheme } from '~/ui';
+import { ItemPicture } from '~/ui/art';
 
 export default function Book() {
   const router = useRouter();
@@ -178,11 +179,12 @@ export default function Book() {
                 flexDirection: 'row',
                 alignItems: 'center',
                 gap: space.sm,
-                minHeight: 70,
+                minHeight: 84,
                 borderBottomWidth: 1,
                 borderBottomColor: colors.border,
               }}
             >
+              <ItemPicture name={s.name} kind="service" size={68} />
               <View style={{ flex: 1 }}>
                 <Text weight={700} style={{ fontSize: 17 }}>
                   {s.name}

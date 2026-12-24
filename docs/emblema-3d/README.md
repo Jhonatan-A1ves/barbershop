@@ -9,3 +9,7 @@ Para gerar de novo, copie `apps/mobile/assets/fonts/ArchivoExpanded-ExtraBold.tt
 - `icon()`: só o rosto, usado nos ícones.
 
 Tamanhos, pinos e movimentos ficam em `packages/shared/src/emblem.ts`.
+
+## Ilustrações dos itens
+
+`itens.html` desenha serviços, bebidas e produtos com os mesmos materiais: `item(nome, sombra)`, com `cut`, `beard`, `brow`, `beer`, `soda`, `bottle`, `product` ou `gift`. Saem em `packages/shared/assets/items`; `packages/shared/src/items.ts` escolhe qual usar.
